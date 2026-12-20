@@ -1,0 +1,8 @@
+{
+  "appId": "com.tribun.app",
+  "appName": "Tribün",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
