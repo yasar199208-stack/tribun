@@ -1,15 +1,16 @@
-name: Android APK
+name: Build APK
 
 on:
-  workflow_dispatch:
   push:
     branches: [main]
+  workflow_dispatch:
+
+env:
+  ADMOB_APP_ID: ca-app-pub-8100794546564603~3922382686
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      ADMOB_APP_ID: ca-app-pub-8100794546564603~3922382686
     steps:
       - uses: actions/checkout@v4
 
@@ -22,33 +23,49 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Bağımlılıkları kur
+      - name: Install packages
         run: npm install
 
-      - name: Web dosyalarını hazırla
+      - name: Prepare web files
         run: |
           mkdir -p www
           cp index.html www/index.html
           npx esbuild src/native.js --bundle --format=iife --outfile=www/native.js
 
-      - name: Android projesini oluştur
+      - name: Add Android project
         run: npx cap add android
 
-      - name: AdMob uygulama kimliğini ekle
+      - name: AdMob app id and notification permission
         run: |
-          sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="'"$ADMOB_APP_ID"'"/></application>#' android/app/src/main/AndroidManifest.xml
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i "s#</application>#<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP_ID\"/></application>#" $M
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><application#' $M
 
-      - name: Eklentileri eşitle
+      - name: App icon
+        run: |
+          which convert || sudo apt-get install -y imagemagick
+          RES=android/app/src/main/res
+          for f in $(find $RES -name 'ic_launcher*.png'); do
+            s=$(identify -format %w "$f")
+            case "$f" in
+              *foreground*) src=icon-fg.png ;;
+              *round*) src=icon-round.png ;;
+              *) src=icon.png ;;
+            esac
+            convert "$src" -resize ${s}x${s} "$f"
+          done
+          find $RES -name 'ic_launcher_background.xml' -exec sed -i 's/#FFFFFF/#6A3DFF/I' {} +
+
+      - name: Sync
         run: npx cap sync android
 
-      - name: APK derle
+      - name: Build debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: APK'yı yükle
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: tribun-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
