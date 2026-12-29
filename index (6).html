@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b22">
+<title>Tribün - Canlı Skor</title>
+<style>
+:root{--pitch:#0b2b21;--turf:#12392c;--turf2:#1a4a3b;--board:#06150f;--chalk:#eef3ea;--mute:#8fb0a2;--amber:#ffb81c;--live:#ff4d4d;--line:rgba(238,243,234,.14)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--pitch);color:var(--chalk);font-family:Roboto,"Segoe UI",Arial,sans-serif}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0)}
+.num{font-family:"Roboto Condensed","Arial Narrow",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+header{background:
+radial-gradient(circle at 100% 0,transparent 46px,var(--line) 47px,var(--line) 50px,transparent 51px),
+linear-gradient(135deg,var(--turf2),var(--pitch));border-bottom:3px solid var(--amber)}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+.logo{width:42px;height:42px;border-radius:50%;background:var(--chalk);display:grid;place-items:center;font-size:25px;box-shadow:0 0 0 3px var(--amber),0 0 18px rgba(255,184,28,.55)}
+.top h1{margin:0;font-size:30px;font-weight:900;letter-spacing:.5px;line-height:1;font-style:italic}
+.top small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
+.demo{margin-left:auto;background:var(--amber);color:#2a1d00;font-size:12px;font-weight:800;padding:5px 10px;border-radius:4px;transform:rotate(-3deg)}
+.tick{background:var(--board);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap;height:30px;display:none}
+.tick div{display:inline-block;padding-left:100%;animation:mq 28s linear infinite;line-height:30px;font-size:14px}
+.tick span{margin-right:30px}.tick b{color:var(--amber)}
+@keyframes mq{to{transform:translateX(-100%)}}
+.srch{padding:10px 16px 0}
+.srch input{width:100%;padding:11px 14px;border-radius:24px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--chalk);font:inherit}
+.dates{display:flex;gap:6px;padding:10px 16px 12px;overflow-x:auto;scrollbar-width:none}
+.dates::-webkit-scrollbar{display:none}
+.d{flex:0 0 auto;min-width:54px;padding:7px 4px;text-align:center;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--chalk);font:inherit}
+.d b{display:block;font-size:18px}.d span{font-size:11px;color:var(--mute)}
+.d.on{background:var(--amber);border-color:var(--amber);color:#2a1d00;box-shadow:0 0 14px rgba(255,184,28,.5)}.d.on span{color:#5a4200}
+main{flex:1;overflow-y:auto;padding:12px 12px calc(90px + var(--ad,0px));background:repeating-linear-gradient(90deg,transparent 0 56px,rgba(255,255,255,.025) 56px 112px)}
+.hero{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.hero div{background:var(--board);border:1px solid var(--line);border-radius:8px;padding:10px 6px;text-align:center}
+.hero b{display:block;font-size:34px;line-height:1;font-weight:800}
+.hero span{font-size:12px;color:var(--mute)}
+.hero .l b{color:var(--live);text-shadow:0 0 14px rgba(255,77,77,.7)}
+.hero .a b{color:var(--amber)}
+.chips{display:flex;gap:8px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:8px 14px;border:1px solid var(--line);border-radius:20px;background:transparent;color:var(--chalk);font:inherit;font-size:14px;white-space:nowrap}
+.chip i{font-style:normal;color:var(--mute);margin-left:5px;font-size:12px}
+.chip.on{background:var(--chalk);color:var(--pitch);border-color:var(--chalk);font-weight:700}.chip.on i{color:var(--turf)}
+.lg{margin-bottom:14px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--turf)}
+.lh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--turf2);font-weight:700;font-size:14px;border-bottom:1px solid var(--line)}
+.lh i{font-style:normal;color:var(--mute);font-weight:400;font-size:12px;margin-left:auto}
+.lh em{font-style:normal;color:var(--amber);font-size:12px}
+.m{display:grid;grid-template-columns:54px 1fr 40px 26px;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);position:relative}
+.m:last-child{border-bottom:0}
+.m.lv{box-shadow:inset 4px 0 var(--live);background:linear-gradient(90deg,rgba(255,77,77,.09),transparent 60%)}
+.m.goal{animation:gl 2.4s}
+@keyframes gl{0%,60%{background:rgba(255,184,28,.45)}100%{background:transparent}}
+.st{font-size:13px;color:var(--mute);text-align:center}
+.st.live{color:var(--live);font-weight:800}
+.st.live:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--live);margin-right:4px;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.st.live:before,.tick div,.m.goal{animation:none}}
+.t{display:flex;align-items:center;gap:8px;font-size:15px;min-height:28px}
+.t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc{font-size:20px;font-weight:800;text-align:center;line-height:26px;margin:1px 0;background:var(--board);border-radius:4px;color:var(--chalk)}
+.sc.hi{color:var(--amber)}
+.lv .sc{box-shadow:0 0 0 1px rgba(255,77,77,.5)}
+.cr{width:22px;height:22px;border-radius:50%;flex:0 0 22px;object-fit:contain;background:var(--chalk);display:grid;place-items:center;color:var(--pitch);font-size:11px;font-weight:800}
+.star{background:none;border:0;color:var(--mute);font-size:21px;padding:0}.star.on{color:var(--amber)}
+.empty{text-align:center;color:var(--mute);padding:50px 20px;line-height:1.5}
+.tb{width:100%;border-collapse:collapse;font-size:14px}
+.tb th{color:var(--mute);font-weight:400;font-size:12px;padding:8px 4px;text-align:center}
+.tb td{padding:9px 4px;text-align:center;border-top:1px solid var(--line)}
+.tb td.n{text-align:left}.tb td.n div{display:flex;align-items:center;gap:8px}
+.tb td.p{font-weight:800;color:var(--amber);font-size:16px}
+.rk{width:24px;font-weight:700}
+.tp td:first-child{box-shadow:inset 4px 0 var(--amber)}
+.bt td:first-child{box-shadow:inset 4px 0 var(--live)}
+nav{position:fixed;left:0;right:0;bottom:var(--ad,0px);display:flex;background:var(--board);border-top:2px solid var(--amber);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;background:none;border:0;color:var(--mute);font:inherit;font-size:12px;padding:10px 0 8px}
+nav button b{display:block;font-size:21px;font-weight:400}
+nav button.on{color:var(--amber)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;z-index:9;padding-bottom:var(--ad,0px)}
+.sheet.show{display:flex}
+.card{width:100%;max-height:84%;overflow-y:auto;background:var(--turf);border-top:3px solid var(--amber);border-radius:14px 14px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0))}
+.hd{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;margin-bottom:10px}
+.hd .cr{width:50px;height:50px;flex-basis:50px;margin:0 auto 6px;font-size:20px}
+.hd .big{font-size:42px;font-weight:900;background:var(--board);border-radius:8px;padding:2px 14px;color:var(--amber)}
+.ev{display:grid;grid-template-columns:44px 24px 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;align-items:center}
+.ev small{color:var(--mute);display:block}
+label{display:block;margin:14px 0 6px;color:var(--mute);font-size:13px}
+.lg input{width:100%;padding:12px;border-radius:6px;border:1px solid var(--line);background:var(--pitch);color:var(--chalk);font:inherit}
+.btn{margin-top:12px;width:100%;padding:13px;border:0;border-radius:6px;background:var(--amber);color:#2a1d00;font:inherit;font-weight:800}
+.btn.alt{background:transparent;color:var(--chalk);border:1px solid var(--line)}
+.note{color:var(--mute);font-size:13px;line-height:1.55;margin:10px 0}
+.err{background:rgba(255,77,77,.15);border:1px solid var(--live);border-radius:6px;padding:10px;margin-bottom:12px;font-size:13px;line-height:1.5}
+#det{position:fixed;inset:0;background:var(--pitch);z-index:15;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0);padding-bottom:var(--ad,0px)}
+#det.show{display:flex}
+.dh{background:linear-gradient(135deg,var(--turf2),var(--board));padding:12px 14px 0;border-bottom:3px solid var(--amber)}
+.dh .row{display:grid;grid-template-columns:34px 1fr auto 1fr;align-items:center;gap:8px;text-align:center}
+.dh .back{background:none;border:0;color:var(--chalk);font-size:28px;padding:0;text-align:left}
+.dh .tm{font-size:13px}.dh .tm .cr{width:42px;height:42px;flex-basis:42px;margin:0 auto 4px;font-size:18px}
+.dh .scr{font-size:38px;font-weight:900;color:var(--amber);line-height:1}.dh .scr.lv{color:var(--live);text-shadow:0 0 14px rgba(255,77,77,.6)}
+.tabs{display:flex;margin-top:10px}
+.tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-3px;color:var(--mute);font:inherit;padding:12px 0}
+.tabs button.on{color:var(--amber);border-color:var(--amber);font-weight:700}
+.db{flex:1;overflow-y:auto;padding:12px}
+.pn{background:var(--turf);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.pn h3{margin:0 0 8px;font-size:16px;text-align:center}
+.pn svg{width:100%;height:auto;display:block}
+.tl{display:grid;grid-template-columns:1fr 46px 1fr;gap:6px;padding:9px 0;border-top:1px solid var(--line);align-items:center;font-size:14px}
+.tl:first-child{border-top:0}.tl .mn{text-align:center;font-weight:700;color:var(--amber)}.tl .r{text-align:right}
+.sb{margin:14px 0}.sb .v{display:flex;justify-content:space-between;font-weight:700}.sb .v span:nth-child(2){color:var(--mute);font-weight:400}
+.sb .bar{display:flex;height:6px;gap:3px;margin-top:5px}.sb .bar i{display:block;border-radius:3px}
+#vad{position:fixed;inset:0;background:#000;z-index:30;display:grid;place-items:center;text-align:center;padding:24px}
+#vad .vb{width:100%;max-width:360px}#vad p{color:#aaa;font-size:14px}
+#vad .vp{height:6px;background:#333;border-radius:3px;overflow:hidden;margin:18px 0}
+#vad .vp i{display:block;height:100%;width:0;background:var(--amber);transition:width 1s linear}
+#vad button{width:100%;padding:13px;border:0;border-radius:6px;background:var(--amber);color:#2a1d00;font:inherit;font-weight:800}
+#vad button:disabled{background:#333;color:#888}
+.dv{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:700;font-size:13px}.dv:before,.dv:after{content:"";flex:1;height:1px;background:var(--live)}
+.adc{padding:0;overflow:hidden}.adh{display:flex;justify-content:space-between;padding:8px 12px;font-size:12px;color:var(--mute)}
+.adv{height:150px;display:grid;place-items:center;text-align:center;background:linear-gradient(135deg,#0d1b2a,#243b55)}.adv i{font-style:normal;font-size:40px;color:var(--amber)}.adv small{display:block;color:var(--mute);font-size:12px}
+.nat{display:block;height:320px;margin-bottom:12px;border-radius:8px}
+.rw{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--amber);background:linear-gradient(90deg,rgba(255,184,28,.18),transparent);font-size:14px;line-height:1.35}.rw small{color:var(--mute)}
+.rwb{margin-left:auto;padding:10px 14px;border:0;border-radius:6px;background:var(--amber);color:#2a1d00;font:inherit;font-weight:800;white-space:nowrap}.rwb:disabled{opacity:.6}
+.tmm{height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;margin-top:10px}.tmm i{display:block;height:100%;background:linear-gradient(90deg,#3ddc84,var(--amber),var(--live));transition:width 1.2s}
+
+/* ===== TRİBÜN: gece maçı projektörleri teması ===== */
+:root{--pitch:#080b22;--turf:rgba(255,255,255,.055);--turf2:rgba(255,255,255,.09);--board:#050718;--chalk:#f3f4ff;--mute:#98a1c8;--amber:#ffd24a;--live:#ff2e63;--cy:#35e1ff;--line:rgba(255,255,255,.11)}
+html,body{background:radial-gradient(90% 34% at 50% -6%,rgba(255,226,140,.20),transparent 70%),radial-gradient(60% 40% at 100% 30%,rgba(53,225,255,.10),transparent 70%),#080b22;background-attachment:fixed}
+.num{font-family:"sans-serif-condensed","Roboto Condensed","Arial Narrow",Roboto,sans-serif}
+header{background:radial-gradient(150px 110px at 6% -14%,rgba(255,236,170,.65),transparent 72%),radial-gradient(170px 120px at 96% -16%,rgba(255,236,170,.5),transparent 72%),linear-gradient(115deg,transparent 14%,rgba(255,236,170,.10) 24%,transparent 38%),linear-gradient(180deg,rgba(255,255,255,.06),transparent);border-bottom:0;box-shadow:0 1px 0 rgba(255,210,74,.55),0 10px 34px rgba(255,210,74,.08)}
+.logo{width:50px;height:50px;border-radius:0;background:none;box-shadow:none;display:block;filter:drop-shadow(0 0 12px rgba(255,210,74,.6))}.logo svg{width:100%;height:100%;display:block}
+.top h1{font-family:"sans-serif-condensed","Roboto Condensed",Roboto,sans-serif;font-size:36px;font-weight:900;font-style:italic;letter-spacing:1.5px;background:linear-gradient(90deg,#fff 35%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.top small{color:var(--mute)}
+.demo{background:var(--cy);color:#04121a;transform:rotate(-3deg)}
+.srch input{border-radius:14px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.d{border-radius:12px;background:rgba(255,255,255,.05)}
+.d.on{background:var(--amber);border-color:var(--amber);color:#2a1d00;box-shadow:0 0 22px rgba(255,210,74,.55)}
+main{background:none}
+.hero div{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px}
+.hero b{font-size:38px;font-weight:900;font-family:"sans-serif-condensed","Roboto Condensed",sans-serif}
+.hero .l b{text-shadow:0 0 20px rgba(255,46,99,.85)}.hero .a b{text-shadow:0 0 20px rgba(255,210,74,.5)}
+.chip{background:rgba(255,255,255,.05);border-radius:999px}
+.chip.on{background:var(--amber);color:#2a1d00;border-color:var(--amber);box-shadow:0 0 16px rgba(255,210,74,.45)}.chip.on i{color:#6b4e00}
+.lg{border-radius:14px;background:rgba(255,255,255,.045);border:1px solid var(--line)}
+.lh{background:linear-gradient(90deg,rgba(255,210,74,.14),rgba(53,225,255,.07));padding:12px 14px}
+.m{padding:13px 14px}
+.m.lv{box-shadow:inset 4px 0 var(--live);background:linear-gradient(90deg,rgba(255,46,99,.17),transparent 65%)}
+.sc{background:linear-gradient(180deg,#0b1030,#040514);border:1px solid var(--line);border-radius:8px;font-size:21px;font-weight:900}
+.sc.hi{color:var(--amber);text-shadow:0 0 12px rgba(255,210,74,.6)}
+.lv .sc{box-shadow:0 0 0 1px rgba(255,46,99,.6),0 0 14px rgba(255,46,99,.35)}
+.pn{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px}
+nav{z-index:6;background:rgba(8,11,34,.92);border-top:1px solid rgba(255,210,74,.5)}
+nav button.on{color:var(--amber);text-shadow:0 0 12px rgba(255,210,74,.6)}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--ad,0px) + 40px);background:#050718;z-index:5;pointer-events:none}
+.dh{border-bottom:0;box-shadow:0 1px 0 rgba(255,210,74,.55)}
+.dh .scr{font-size:42px;text-shadow:0 0 22px rgba(255,210,74,.55)}.dh .scr.lv{text-shadow:0 0 22px rgba(255,46,99,.75)}
+.hd .big{background:#040514;color:var(--amber)}
+.rw{border-radius:14px}
+/* canlı maç şeridi */
+.lvh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;margin:4px 2px 10px}
+.lvh b{margin-left:auto;background:var(--live);color:#fff;border-radius:999px;padding:1px 10px;font-size:15px}
+.ld{width:10px;height:10px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(255,46,99,.7);animation:ping 1.6s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(255,46,99,0)}100%{box-shadow:0 0 0 0 rgba(255,46,99,0)}}
+.lvr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 16px;margin-bottom:4px;scrollbar-width:none}
+.lvr::-webkit-scrollbar{display:none}
+.lc{flex:0 0 78%;max-width:300px;scroll-snap-align:start;border-radius:22px;padding:14px 14px 12px;position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% -20%,rgba(255,226,140,.28),transparent 60%),linear-gradient(165deg,rgba(255,46,99,.26),rgba(20,26,80,.9) 70%);border:1px solid rgba(255,46,99,.6);animation:glw 2.6s ease-in-out infinite}
+@keyframes glw{50%{box-shadow:0 0 26px rgba(255,46,99,.45)}}
+.lcl{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);gap:8px}.lcl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lcl b{color:#fff;background:var(--live);border-radius:999px;padding:2px 9px;font-size:13px;flex:0 0 auto}
+.lcr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin:12px 0 10px;text-align:center}
+.lct{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:700;min-width:0}.lct span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lct .cr{width:42px;height:42px;flex-basis:42px;font-size:18px;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+.lcs{font-size:40px;font-weight:900;line-height:1;color:#fff;text-shadow:0 0 18px rgba(255,210,74,.55)}
+.lcp{height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}.lcp i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--live))}
+/* gol kutlaması */
+#goal{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 44%,rgba(8,11,34,.88),rgba(5,7,24,.97));display:grid;place-items:center;animation:gin .25s}
+@keyframes gin{from{opacity:0}}
+#goal .gb{position:absolute;inset:0;overflow:hidden}
+#goal .gb:before{content:"";position:absolute;left:50%;top:44%;width:30px;height:30px;margin:-15px;border-radius:50%;border:6px solid var(--gc,#ffd24a);animation:ring 1.3s ease-out infinite}
+@keyframes ring{to{transform:scale(22);opacity:0}}
+#goal .gb i{position:absolute;top:-24px;width:9px;height:15px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(var(--r))}}
+.gx{position:relative;text-align:center;padding:20px}
+.gg{font-family:"sans-serif-condensed","Roboto Condensed",sans-serif;font-size:min(19vw,86px);font-weight:900;font-style:italic;line-height:1;white-space:nowrap;padding:0 .08em;background:linear-gradient(180deg,#fff 30%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,210,74,.7));animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.2) rotate(-8deg);opacity:0}}
+.gt{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;font-size:22px;font-weight:800;animation:su .5s .3s both}
+.gt .cr{width:40px;height:40px;flex-basis:40px}
+.gs{font-size:56px;font-weight:900;margin-top:6px;color:var(--amber);animation:su .5s .45s both}
+.gm{color:var(--mute);animation:su .5s .6s both}
+@keyframes su{from{transform:translateY(14px);opacity:0}}
+/* açılış */
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(90% 55% at 50% -4%,rgba(255,226,140,.5),transparent 70%),#080b22;transition:opacity .5s;animation:sx .01s 3.4s forwards}
+#splash.out{opacity:0;pointer-events:none}
+#splash .sl{width:116px;height:116px;filter:drop-shadow(0 0 26px rgba(255,210,74,.75));animation:sp .9s cubic-bezier(.2,1.5,.4,1) both}#splash .sl svg{width:100%;height:100%}
+#splash .sw{font-family:"sans-serif-condensed","Roboto Condensed",sans-serif;font-size:48px;font-weight:900;font-style:italic;letter-spacing:3px;background:linear-gradient(90deg,#fff 35%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent;animation:su .7s .35s both}
+#splash .ss{color:var(--mute);animation:su .7s .6s both}
+@keyframes sp{from{transform:scale(.3) rotate(-90deg);opacity:0}}
+@keyframes sx{to{visibility:hidden;pointer-events:none}}
+@media (prefers-reduced-motion:reduce){.lc,.ld,#goal .gb i,#goal .gb:before,.gg,.gt,.gs,.gm,#splash .sl,#splash .sw,#splash .ss{animation:none}}
+.toast{position:fixed;left:14px;right:14px;bottom:calc(var(--ad,0px) + 84px);z-index:50;background:#151b4a;border:1px solid rgba(255,210,74,.6);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.5);animation:su .3s both}
+.kc{margin:10px 12px 0;padding:12px 14px;border-radius:16px;background:linear-gradient(120deg,rgba(124,92,255,.35),rgba(255,210,74,.16));border:1px solid rgba(255,210,74,.45);display:flex;align-items:center;gap:12px;cursor:pointer}
+.kc .ic{font-size:30px;filter:drop-shadow(0 0 10px rgba(255,210,74,.7))}
+.kc b{display:block;font-size:15px}.kc span{font-size:12px;color:var(--mute)}
+.kc .sr{margin-left:auto;text-align:center;font-weight:900;font-size:20px;color:var(--amber);line-height:1}.kc .sr i{display:block;font-style:normal;font-size:10px;color:var(--mute);font-weight:600;margin-top:3px}
+.kp{margin:10px 12px;padding:14px;border-radius:16px;background:linear-gradient(160deg,rgba(124,92,255,.28),rgba(8,11,34,.9));border:1px solid rgba(255,210,74,.5)}
+.kp h3{margin:0 0 4px;font-size:15px}.kp .sub{font-size:12px;color:var(--mute);margin-bottom:10px}
+.kp .pr{display:flex;align-items:center;justify-content:center;gap:10px}
+.kp .tn{flex:1;text-align:center;font-size:12px;font-weight:700}
+.kp .bx{display:flex;flex-direction:column;align-items:center;gap:6px}
+.kp .bx button{width:44px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:20px;font-weight:800}
+.kp .bx b{font-size:34px;line-height:1;min-width:44px;text-align:center}
+.kp .go{display:block;width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:var(--amber);color:#2a1d00;font-weight:900;font-size:15px}
+.kp .lk{text-align:center;font-size:22px;font-weight:900;color:var(--amber)}
+.kp .pt{margin-top:6px;text-align:center;font-size:13px}
+.pb{font-size:10px;color:var(--amber);margin-top:2px;white-space:nowrap}
+#kd{position:fixed;inset:0;z-index:45;background:#080b22;overflow:auto;display:none;padding:14px 14px 120px}
+#kd.show{display:block}
+#kd .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#kd .top button{background:none;border:0;color:#fff;font-size:24px}
+.kr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;margin-bottom:8px;border-radius:12px;background:rgba(255,255,255,.06);font-size:13px}
+.kr b.p{grid-row:span 2;align-self:center;font-size:18px;color:var(--amber)}
+.kr small{color:var(--mute)}
+.kbig{text-align:center;padding:18px;border-radius:18px;margin-bottom:12px;background:linear-gradient(150deg,rgba(124,92,255,.4),rgba(255,210,74,.15));border:1px solid rgba(255,210,74,.5)}
+.kbig .ic{font-size:46px}.kbig h2{margin:4px 0;font-size:22px}
+.kbig .g{display:flex;justify-content:space-around;margin-top:12px}.kbig .g b{display:block;font-size:22px;color:var(--amber)}.kbig .g span{font-size:11px;color:var(--mute)}
+.kbar{height:8px;border-radius:6px;background:rgba(255,255,255,.12);margin:12px 0 4px;overflow:hidden}.kbar i{display:block;height:100%;background:linear-gradient(90deg,#7c5cff,#ffd24a)}
+.ksh{display:block;width:100%;margin:10px 0;padding:12px;border-radius:12px;border:1px solid var(--amber);background:none;color:var(--amber);font-weight:800;font-size:14px}
+.mc{display:inline-block;margin:6px 6px 0 0;padding:9px 13px;border-radius:20px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:13px}
+#tp,#cs{position:fixed;inset:0;z-index:55;background:#080b22;overflow:auto;display:none;padding:14px 14px 120px}
+#tp.show,#cs.show{display:block}
+#tp .top,#cs .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#tp .top button,#cs .top button{background:none;border:0;color:#fff;font-size:24px}
+.tqi{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font-size:15px;margin-bottom:10px}
+#cs img{width:100%;border-radius:16px;display:block}
+.kc+.hero,.kp+.hero{margin-top:12px}
+.kc+.kc,.kc+.kp{margin-top:10px}
+#main>.kc,#main>.kp{margin-left:0;margin-right:0}
+.tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.tc2{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:linear-gradient(120deg,rgba(124,92,255,.3),rgba(255,210,74,.1));border:1px solid rgba(255,210,74,.35);min-width:0;cursor:pointer}
+.tc2 .ic{font-size:22px;flex:none}
+.tc2>div{min-width:0}.tc2 b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc2 span{display:block;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc2 em{margin-left:auto;font-style:normal;font-weight:900;color:var(--amber);font-size:13px;flex:none}
+.hero{margin-bottom:8px}.hero div{padding:6px}.hero b{font-size:22px}.hero span{font-size:11px}
+.rw{padding:7px 10px;margin-bottom:8px;font-size:13px}.rwb{padding:7px 12px}
+</style>
+</head>
+<body>
+<div id="splash"><div class="sl"><svg viewBox="0 0 64 64"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#35e1ff"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="#0d1236" stroke="url(#lg2)" stroke-width="3.5"/><polygon points="32,19 43,27 39,40 25,40 21,27" fill="url(#lg2)"/><g stroke="url(#lg2)" stroke-width="2.2" stroke-linecap="round"><line x1="32" y1="19" x2="32" y2="8"/><line x1="43" y1="27" x2="54" y2="23"/><line x1="39" y1="40" x2="46" y2="50"/><line x1="25" y1="40" x2="18" y2="50"/><line x1="21" y1="27" x2="10" y2="23"/></g></svg></div><div class="sw">TRİBÜN</div><div class="ss">Maçın nabzı burada atar</div></div>
+<header>
+  <div class="top"><div class="logo"><svg viewBox="0 0 64 64"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#35e1ff"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="#0d1236" stroke="url(#lg1)" stroke-width="3.5"/><polygon points="32,19 43,27 39,40 25,40 21,27" fill="url(#lg1)"/><g stroke="url(#lg1)" stroke-width="2.2" stroke-linecap="round"><line x1="32" y1="19" x2="32" y2="8"/><line x1="43" y1="27" x2="54" y2="23"/><line x1="39" y1="40" x2="46" y2="50"/><line x1="25" y1="40" x2="18" y2="50"/><line x1="21" y1="27" x2="10" y2="23"/></g></svg></div><div><h1>TRİBÜN</h1><small>Canlı skor ve puan durumu</small></div><div class="demo" id="demo" style="display:none">Demo veri</div></div>
+  <div class="tick" id="tick"></div>
+  <div class="srch" id="srch"><input id="q" type="search" placeholder="Takım ara" oninput="S.q=this.value;draw()"></div>
+  <div class="dates" id="dates"></div>
+</header>
+<main id="main"></main>
+<nav>
+  <button id="n0" onclick="go(0)"><b>⚽</b>Maçlar</button>
+  <button id="n1" onclick="go(1)"><b>🏆</b>Puan Durumu</button>
+  <button id="n2" onclick="go(2)"><b>⚙</b>Ayarlar</button>
+</nav>
+<div id="det"></div>
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeS()"><div class="card" id="card"></div></div>
+
+<script src="native.js"></script>
+<script>
+const API="https://v3.football.api-sports.io";
+const LIVE=["1H","HT","2H","ET","BT","P","LIVE","INT"],FIN=["FT","AET","PEN"];
+const LEAGUES=[[203,"Süper Lig"],[204,"1. Lig"],[39,"Premier Lig"],[140,"La Liga"],[135,"Serie A"],[78,"Bundesliga"],[61,"Ligue 1"],[2,"Şampiyonlar Ligi"]];
+const $=id=>document.getElementById(id);
+const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let S={tab:0,off:0,filter:"all",lf:0,q:"",lg:203,key:ls("key",""),favs:ls("favs",[]),cache:{},timer:null,list:[],err:"",closed:[],prev:{},flash:[]};
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const season=()=>{const n=new Date();return n.getMonth()>=6?n.getFullYear():n.getFullYear()-1};
+const ymd=o=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const isL=x=>LIVE.includes(x.fixture.status.short);
+
+/* ---------- DEMO VERİ ---------- */
+const DL=[[203,"Süper Lig","Turkey",["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor","Başakşehir","Konyaspor","Samsunspor","Kasımpaşa"]],
+[204,"1. Lig","Turkey",["Eyüpspor","Bursaspor","Kocaelispor","Sakaryaspor","Çorum FK","Bandırmaspor"]],
+[39,"Premier Lig","England",["Arsenal","Liverpool","Man City","Chelsea","Tottenham","Man United","Newcastle","Aston Villa"]],
+[140,"La Liga","Spain",["Real Madrid","Barcelona","Atlético","Sevilla","Villarreal","Betis","Valencia","Girona"]],
+[135,"Serie A","Italy",["Inter","Milan","Juventus","Napoli","Roma","Lazio","Atalanta","Fiorentina"]],
+[78,"Bundesliga","Germany",["Bayern","Dortmund","Leverkusen","Leipzig","Stuttgart","Frankfurt","Freiburg","Wolfsburg"]],
+[61,"Ligue 1","France",["PSG","Marseille","Lyon","Monaco","Lille","Nice","Lens","Rennes"]]];
+function demoFix(off){
+  const out=[];
+  DL.forEach(([lid,ln,c,T])=>{
+    for(let i=0;i<Math.floor(T.length/2);i++){
+      const r=(off+10+lid+i*3)%5,k=(lid*7+i*5+off+20)%97;
+      let s,el=null,gh=null,ga=null;
+      if(off<0){s="FT";el=90}else if(off>0){s="NS"}else{s=["FT","2H","1H","NS","HT"][r]}
+      if(s!=="NS"){gh=k%4;ga=(k>>2)%3;if(s==="2H")el=50+k%38;if(s==="1H")el=5+k%38;if(s==="HT")el=45;if(s==="FT")el=90}
+      const d=new Date();d.setDate(d.getDate()+off);d.setHours(13+(i*2+lid%3)%9,i%2?30:0,0,0);
+      const id=lid*100+i+(off+5)*100000;
+      out.push({fixture:{id,date:d.toISOString(),referee:"M. Pellegrini",status:{short:s,elapsed:el}},league:{id:lid,name:ln,country:c,logo:"",round:"Regular Season - 16"},teams:{home:{id:id*10+1,name:T[i*2],logo:""},away:{id:id*10+2,name:T[i*2+1],logo:""}},goals:{home:gh,away:ga}});
+    }
+  });
+  return out;
+}
+const DEMO_STAND=["Galatasaray","Fenerbahçe","Trabzonspor","Beşiktaş","Başakşehir","Samsunspor","Konyaspor","Kasımpaşa"].map((n,i)=>({rank:i+1,team:{name:n,logo:""},points:50-i*4,goalsDiff:20-i*5,all:{played:19,win:15-i,draw:4,lose:i,goals:{for:40-i*3,against:20+i*2}}}));
+const DEMO_EV=[{time:{elapsed:12},team:{name:"Ev sahibi"},player:{name:"M. Icardi"},type:"Goal",detail:"Normal Goal"},{time:{elapsed:34},team:{name:"Deplasman"},player:{name:"E. Dzeko"},type:"Goal",detail:"Penalty"},{time:{elapsed:41},team:{name:"Deplasman"},player:{name:"F. Kadıoğlu"},type:"Card",detail:"Yellow Card"},{time:{elapsed:58},team:{name:"Ev sahibi"},player:{name:"V. Osimhen"},type:"Goal",detail:"Normal Goal"}];
+
+/* ---------- API ---------- */
+async function api(path){
+  try{
+    const r=await fetch(API+path,{headers:{"x-apisports-key":S.key}});
+    const j=await r.json(),e=j.errors;
+    const msg=Array.isArray(e)?e[0]:(e&&Object.keys(e).length?Object.values(e)[0]:"");
+    if(msg)return{error:String(msg)};
+    return{data:j.response||[]};
+  }catch(x){return{error:"Bağlantı kurulamadı. İnternetini kontrol et."}}
+}
+async function cached(path,ttl){
+  const c=S.cache[path];
+  if(c&&Date.now()-c.t<ttl)return c.v;
+  const v=await api(path);
+  if(v.data)S.cache[path]={t:Date.now(),v};
+  return v;
+}
+
+/* ---------- ARAYÜZ ---------- */
+function crest(n,l){
+  const ini=esc((n||"?").trim().charAt(0).toUpperCase());
+  if(l)return `<img class="cr" src="${esc(l)}" alt="" onerror="this.outerHTML='<div class=&quot;cr&quot;>${ini}</div>'">`;
+  return `<div class="cr">${ini}</div>`;
+}
+function stat(fx){
+  const s=fx.fixture.status.short,e=fx.fixture.status.elapsed;
+  if(LIVE.includes(s))return{t:s==="HT"?"D.A.":(e||"")+"'",c:"live"};
+  if(FIN.includes(s))return{t:"MS",c:""};
+  if(s==="NS"||s==="TBD")return{t:new Date(fx.fixture.date).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}),c:""};
+  if(s==="PST")return{t:"Ertelendi",c:""};
+  if(s==="CANC")return{t:"İptal",c:""};
+  return{t:s,c:""};
+}
+function buildDates(){
+  let h="";
+  for(let o=-3;o<=3;o++){
+    const d=new Date();d.setDate(d.getDate()+o);
+    h+=`<button class="d ${o===S.off?"on":""}" onclick="setOff(${o})"><b class="num">${d.getDate()}</b><span>${o===0?"Bugün":d.toLocaleDateString("tr-TR",{weekday:"short"})}</span></button>`;
+  }
+  $("dates").innerHTML=h;
+  const on=$("dates").querySelector(".on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"});
+}
+function setOff(o){S.off=o;S.lf=0;S.prev={};buildDates();load()}
+function setF(f){S.filter=f;S.lf=0;draw()}
+function setL(l){S.lf=l;draw()}
+function togL(id){const i=S.closed.indexOf(id);if(i>=0)S.closed.splice(i,1);else S.closed.push(id);draw()}
+function go(t){
+  S.tab=t;adSection(["mac","puan","ayar"][t]);
+  [0,1,2].forEach(i=>$("n"+i).classList.toggle("on",i===t));
+  const m=t===0;
+  $("dates").style.display=m?"flex":"none";$("srch").style.display=m?"block":"none";
+  if(!m)$("tick").style.display="none";
+  render();
+}
+/* ---------- MAÇ HATIRLATICISI: favori maçtan 15 dk önce bildirim ---------- */
+let toastT=null;
+function toast(m){
+  const o=$("toast");if(o)o.remove();
+  const d=document.createElement("div");d.id="toast";d.className="toast";d.textContent=m;
+  document.body.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),3800);
+}
+async function remind(x,on,q){const T=m=>{if(!q)toast(m)};
+  const LN=window.LocalNotifications,id=x.fixture.id,ko=new Date(x.fixture.date).getTime(),now=Date.now();
+  if(!on){
+    if(LN){try{await LN.cancel({notifications:[{id}]})}catch(e){}}
+    T("Favoriden çıkarıldı");return;
+  }
+  if(x.fixture.status.short!=="NS"||ko<=now){T("Favorilere eklendi");return}
+  const at=ko-15*60000;
+  if(at<=now){T("Maç "+Math.max(1,Math.round((ko-now)/60000))+" dakika sonra başlıyor");return}
+  if(!LN){T(window.MOCKAD?"Hatırlatıcı kuruldu (örnek): maçtan 15 dk önce haber veririm":"Favorilere eklendi");return}
+  try{
+    let p=await LN.checkPermissions();
+    if(p.display!=="granted")p=await LN.requestPermissions();
+    if(p.display!=="granted"){T("Bildirim izni kapalı, hatırlatıcı kurulamadı");return}
+    await LN.schedule({notifications:[{id,title:"⚽ Maç 15 dakika sonra başlıyor",body:x.teams.home.name+" - "+x.teams.away.name+" · "+x.league.name,schedule:{at:new Date(at),allowWhileIdle:true}}]});
+    T("Hatırlatıcı kuruldu: maçtan 15 dk önce haber veririm");
+  }catch(e){T("Hatırlatıcı kurulamadı")}
+}
+/* ---------- GÜNLÜK ÖDÜL, TAKIMIM, SKOR KARTI, MAÇIN ADAMI ---------- */
+S.bonus=ls("bonus",0);S.daily=ls("daily",{d:"",s:0});S.mvp=ls("mvp",{});S.my=ls("my","");S.autorem=ls("autorem",{});
+function dkey(o){const d=new Date();d.setDate(d.getDate()+(o||0));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dailyCheck(){
+  const t=dkey(0);if(S.daily.d===t)return;
+  const s=S.daily.d===dkey(-1)?S.daily.s+1:1,b=s%7===0?5:1;
+  S.daily={d:t,s};S.bonus+=b;sv("daily",S.daily);sv("bonus",S.bonus);
+  setTimeout(()=>{toast("🎁 Günlük ödül: +"+b+" puan · "+s+". gün"+(s%7===0?" (hafta bonusu!)":s>1?" üst üste":""));if(S.tab===0)draw()},2600);
+}
+function tpOpen(){
+  let el=$("tp");if(!el){el=document.createElement("div");el.id="tp";document.body.appendChild(el)}
+  el.innerHTML=`<div class="top"><button onclick="$('tp').classList.remove('show')">←</button><h2 style="margin:0">Takımını seç</h2></div><input id="tq" class="tqi" placeholder="Takım ara" oninput="tpList()" autocomplete="off"><div id="tpl"></div>`;
+  el.classList.add("show");tpList();
+}
+function tpList(){
+  const q=($("tq")||{value:""}).value.trim().toLocaleLowerCase("tr"),m={};
+  S.list.forEach(x=>{[x.teams.home,x.teams.away].forEach(t=>{m[t.name]=(x.league.country==="Turkey")||m[t.name]||false})});
+  const names=Object.keys(m).filter(n=>n.toLocaleLowerCase("tr").includes(q)).sort((a,b)=>(m[b]-m[a])||a.localeCompare(b,"tr")).slice(0,80);
+  $("tpl").innerHTML=names.map(n=>`<div class="kr" onclick="tpPick(this.dataset.n)" data-n="${esc(n)}"><span><b>${esc(n)}</b></span></div>`).join("")||'<div class="empty">Takım bulunamadı. Maç listesi yüklenince tekrar dene.</div>';
+}
+function tpPick(n){
+  S.my=n;sv("my",n);$("tp").classList.remove("show");
+  toast("⭐ Takımın: "+n+". Maçlarından 15 dk önce haber veririm");
+  autoRemind();if(S.tab===0)draw();else if(S.tab===2)renderSettings();
+}
+function tpClear(){S.my="";sv("my","");if(S.tab===2)renderSettings();else draw()}
+function myHtml(){
+  return `<div class="lg" style="padding:14px"><b>⭐ Takımım</b><div class="note">${S.my?esc(S.my)+" maçları listenin başında görünür ve her maçtan 15 dakika önce hatırlatılır.":"Takımını seç: maçları en üstte görünsün, otomatik hatırlatılsın."}</div><button class="btn" onclick="tpOpen()">${S.my?"Takımı değiştir":"Takımını seç"}</button>${S.my?'<button class="btn alt" onclick="tpClear()">Takımı kaldır</button>':""}</div>`;
+}
+function topRow(all){
+  const k=kst(),pend=Object.values(S.pred).filter(p=>p.res==null).length;
+  const a=`<div class="tc2" onclick="kOpen()"><div class="ic">${k.rank[2]}</div><div><b>Kehanet · ${k.rank[1]}</b><span>${k.pts?k.pts+" puan":"Skoru tahmin et"}${pend?" · "+pend+" bekliyor":""}</span></div>${k.streak?`<em>🔥${k.streak}</em>`:""}</div>`;
+  let b;
+  if(!S.my)b=`<div class="tc2" onclick="tpOpen()"><div class="ic">⭐</div><div><b>Takımını seç</b><span>Maçı üstte gör</span></div></div>`;
+  else{
+    const x=all.filter(m=>m.teams.home.name===S.my||m.teams.away.name===S.my).sort((p,q)=>new Date(p.fixture.date)-new Date(q.fixture.date))[0];
+    if(x){
+      const s=stat(x),opp=x.teams.home.name===S.my?x.teams.away.name:x.teams.home.name,has=x.goals.home!=null;
+      b=`<div class="tc2" onclick="openM(${x.fixture.id})"><div class="ic">⭐</div><div><b>${esc(S.my)}</b><span>${esc(s.t)} · ${esc(opp)}</span></div>${has?`<em class="num">${x.goals.home}-${x.goals.away}</em>`:""}</div>`;
+    }else b=`<div class="tc2" onclick="tpOpen()"><div class="ic">⭐</div><div><b>${esc(S.my)}</b><span>Bu tarihte maç yok</span></div></div>`;
+  }
+  return `<div class="tr">${a}${b}</div>`;
+}
+function myCard(all){
+  if(!S.my)return `<div class="kc" onclick="tpOpen()" style="margin-top:8px"><div class="ic">⭐</div><div><b>Takımını seç</b><span>Maçları en üstte görünsün, 15 dk önce haber verelim</span></div></div>`;
+  const ms=all.filter(x=>x.teams.home.name===S.my||x.teams.away.name===S.my);
+  const rows=ms.length?ms.map(x=>{const s=stat(x),has=x.goals.home!=null;return `<div class="kr" onclick="openM(${x.fixture.id})" style="grid-template-columns:auto 1fr auto;align-items:center"><b class="num ${s.c}">${esc(s.t)}</b><span>${esc(x.teams.home.name)} - ${esc(x.teams.away.name)}</span><b class="p num" style="grid-row:auto">${has?x.goals.home+" - "+x.goals.away:"-"}</b></div>`}).join(""):`<small style="color:var(--mute)">Bu tarihte ${esc(S.my)} maçı yok</small>`;
+  return `<div class="kp" style="margin-top:8px"><h3>⭐ ${esc(S.my)}</h3>${rows}</div>`;
+}
+function autoRemind(){
+  if(!S.my)return;let ch=0;
+  S.list.forEach(x=>{
+    if(x.teams.home.name!==S.my&&x.teams.away.name!==S.my)return;
+    const id=x.fixture.id;
+    if(S.autorem[id]||x.fixture.status.short!=="NS"||new Date(x.fixture.date).getTime()-15*60000<=Date.now())return;
+    S.autorem[id]=1;ch++;remind(x,true,true);
+  });
+  if(ch)sv("autorem",S.autorem);
+}
+function mvpList(ev){
+  const m={};ev.forEach(e=>{if(!e.player||!e.player.name)return;const k=e.player.name;m[k]=m[k]||{n:k,t:e.team.name,g:0};if(e.type==="Goal")m[k].g++});
+  return Object.values(m).sort((a,b)=>b.g-a.g).slice(0,8);
+}
+function mvpHtml(x,ev){
+  if(x.fixture.status.short==="NS")return "";
+  const id=x.fixture.id,v=S.mvp[id],L=mvpList(ev);
+  if(v)return `<div class="kp"><h3>⭐ Maçın adamı</h3><div class="lk" style="font-size:18px">${esc(v)}</div><div class="pt">Oyun verildi · +1 puan</div></div>`;
+  if(L.length<2)return "";
+  return `<div class="kp"><h3>⭐ Maçın adamı kim?</h3><div class="sub">Oy ver, +1 Kehanet puanı kazan. Oylar şimdilik sadece bu telefonda sayılır.</div>${L.map((p,i)=>`<button class="mc" onclick="mvpVote(${i})">${esc(p.n)}</button>`).join("")}</div>`;
+}
+function mvpVote(i){
+  const D=S.det;if(!D)return;const p=mvpList(D.ev||[])[i],id=D.x.fixture.id;
+  if(!p||S.mvp[id])return;
+  S.mvp[id]=p.n;S.bonus+=1;sv("mvp",S.mvp);sv("bonus",S.bonus);toast("⭐ Oyun verildi: "+p.n+" · +1 puan");drawDet();
+}
+function cardBtn(x){
+  return FIN.includes(x.fixture.status.short)&&x.goals.home!=null?`<button class="ksh" style="margin:10px 12px;width:calc(100% - 24px)" onclick="cardMake()">🖼️ Skor kartı oluştur ve paylaş</button>`:"";
+}
+function fitTxt(c,t,w,px){let f=px;do{c.font="800 "+f+"px system-ui,sans-serif";f-=2}while(c.measureText(t).width>w&&f>22)}
+function cardMake(){
+  const D=S.det;if(!D)return;
+  const x=D.x,ev=D.ev||[],W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const c=cv.getContext("2d");
+  let g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,"#080b22");g.addColorStop(1,"#2b1b78");c.fillStyle=g;c.fillRect(0,0,W,H);
+  const r=c.createRadialGradient(W/2,0,50,W/2,0,900);r.addColorStop(0,"rgba(255,210,74,.45)");r.addColorStop(1,"rgba(255,210,74,0)");c.fillStyle=r;c.fillRect(0,0,W,H);
+  c.textAlign="center";c.fillStyle="#ffd24a";c.font="900 64px system-ui,sans-serif";c.fillText("TRİBÜN",W/2,120);
+  c.fillStyle="#9fb0e8";c.font="600 34px system-ui,sans-serif";c.fillText(x.league.name+" · MAÇ SONU",W/2,175);
+  c.fillStyle="#fff";fitTxt(c,x.teams.home.name,900,84);c.fillText(x.teams.home.name,W/2,360);
+  c.fillStyle="#ffd24a";c.font="900 280px system-ui,sans-serif";c.fillText(x.goals.home+" - "+x.goals.away,W/2,630);
+  c.fillStyle="#fff";fitTxt(c,x.teams.away.name,900,84);c.fillText(x.teams.away.name,W/2,770);
+  c.fillStyle="rgba(255,255,255,.18)";c.fillRect(120,820,W-240,3);
+  const gl=ev.filter(e=>e.type==="Goal").sort((a,b)=>a.time.elapsed-b.time.elapsed).slice(0,7);
+  c.font="600 40px system-ui,sans-serif";let y=890;
+  gl.forEach(e=>{
+    const home=e.team.name===x.teams.home.name;c.fillStyle="#fff";
+    c.textAlign=home?"left":"right";c.fillText("⚽ "+e.time.elapsed+"' "+(e.player&&e.player.name||""),home?120:W-120,y);y+=58;
+  });
+  c.textAlign="center";
+  const p=S.pred[x.fixture.id];
+  if(p){c.fillStyle="#35e1ff";c.font="700 44px system-ui,sans-serif";c.fillText("🔮 Kehanetim: "+p.h+"-"+p.a+(p.res!=null?(p.res>0?" · tuttu +"+p.res:" · tutmadı"):""),W/2,1190)}
+  c.fillStyle="#9fb0e8";c.font="600 34px system-ui,sans-serif";c.fillText("Tribün ile takip ettim",W/2,1290);
+  cv.toBlob(async b=>{
+    if(!b){toast("Kart oluşturulamadı");return}
+    try{const f=new File([b],"tribun-skor.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==="AbortError")return}
+    let el=$("cs");if(!el){el=document.createElement("div");el.id="cs";document.body.appendChild(el)}
+    el.innerHTML=`<div class="top"><button onclick="$('cs').classList.remove('show')">←</button><h2 style="margin:0">Skor kartı</h2></div><img src="${URL.createObjectURL(b)}" alt="Skor kartı"><div class="note" style="text-align:center;margin-top:10px">Resme basılı tut, "Resmi indir" ile kaydet, sonra istediğin yerde paylaş.</div>`;
+    el.classList.add("show");
+  },"image/png");
+}
+/* ---------- KEHANET DEFTERİ: skor tahmini, puan, seri, rütbe ---------- */
+const RANKS=[[0,"Çaylak","🐣"],[10,"Taraftar","🧣"],[30,"Yorumcu","🎙️"],[70,"Kâhin","🔮"],[150,"Efsane Kahin","👑"]];
+S.pred=ls("pred",{});S.kdraft=null;
+function kst(){
+  let pts=S.bonus||0,n=0,hit=0,best=0,cur=0;
+  Object.values(S.pred).filter(p=>p.res!=null).sort((a,b)=>a.ko-b.ko).forEach(p=>{
+    n++;pts+=p.res;if(p.res>0){hit++;cur++;if(cur>best)best=cur}else cur=0;
+  });
+  let ri=0;RANKS.forEach((r,i)=>{if(pts>=r[0])ri=i});
+  return{pts,n,hit,best,streak:cur,ri,rank:RANKS[ri],next:RANKS[ri+1]||null};
+}
+function kScore(p,gh,ga){
+  if(p.h===gh&&p.a===ga)return 5;
+  const so=Math.sign(p.h-p.a),ro=Math.sign(gh-ga);
+  if(so!==ro)return 0;
+  return (p.h-p.a)===(gh-ga)?3:2;
+}
+function kGrade(){
+  let ch=0,msg=null;
+  S.list.forEach(x=>{
+    const p=S.pred[x.fixture.id];
+    if(!p||p.res!=null||!FIN.includes(x.fixture.status.short)||x.goals.home==null)return;
+    p.res=kScore(p,x.goals.home,x.goals.away);ch++;
+    msg=p.res>0?"🔮 Kehanetin tuttu! "+x.teams.home.name+" "+x.goals.home+"-"+x.goals.away+" "+x.teams.away.name+" · +"+p.res+" puan":"Kehanet tutmadı: "+x.teams.home.name+" "+x.goals.home+"-"+x.goals.away+" "+x.teams.away.name;
+  });
+  if(ch){sv("pred",S.pred);if(msg)toast(msg);if(S.tab===0)draw()}
+}
+function kcard(){
+  const k=kst(),pend=Object.values(S.pred).filter(p=>p.res==null).length;
+  return `<div class="kc" onclick="kOpen()"><div class="ic">${k.rank[2]}</div><div><b>Kehanet Defteri · ${k.rank[1]}</b><span>${k.n?k.pts+" puan · %"+Math.round(k.hit/k.n*100)+" isabet":"Maçların skorunu tahmin et, puan topla"}${pend?" · "+pend+" maç bekliyor":""}</span></div><div class="sr">${k.streak?"🔥"+k.streak:"🔮"}<i>${k.streak?"seri":"başla"}</i></div></div>`;
+}
+function kehHtml(x){
+  const id=x.fixture.id,p=S.pred[id],ko=new Date(x.fixture.date).getTime(),open=x.fixture.status.short==="NS"&&ko>Date.now();
+  if(p){
+    const fin=p.res!=null;
+    return `<div class="kp"><h3>🔮 Kehanetin</h3><div class="lk num">${p.h} - ${p.a}</div><div class="pt">${fin?(p.res>0?"Tuttu! +"+p.res+" puan 🎉":"Bu sefer tutmadı"):"Maç bitince otomatik puanlanır"}</div></div>`;
+  }
+  if(!open)return "";
+  const d=S.kdraft&&S.kdraft.id===id?S.kdraft:(S.kdraft={id,h:1,a:1});
+  return `<div class="kp"><h3>🔮 Skoru tahmin et</h3><div class="sub">Tam skor 5, fark 3, sonuç 2 puan. Maç başlayınca kilitlenir.</div>
+  <div class="pr"><div class="tn">${esc(x.teams.home.name)}</div><div class="bx"><button onclick="kstep('h',1)">+</button><b class="num">${d.h}</b><button onclick="kstep('h',-1)">−</button></div><b style="font-size:22px">-</b><div class="bx"><button onclick="kstep('a',1)">+</button><b class="num">${d.a}</b><button onclick="kstep('a',-1)">−</button></div><div class="tn">${esc(x.teams.away.name)}</div></div>
+  <button class="go" onclick="klock()">Tahmini kilitle</button></div>`;
+}
+function kstep(s,v){const d=S.kdraft;if(!d)return;d[s]=Math.max(0,Math.min(9,d[s]+v));drawDet()}
+function klock(){
+  const D=S.det,d=S.kdraft;if(!D||!d)return;
+  const x=D.x;if(x.fixture.id!==d.id)return;
+  S.pred[d.id]={h:d.h,a:d.a,ko:new Date(x.fixture.date).getTime(),th:x.teams.home.name,ta:x.teams.away.name,res:null};
+  sv("pred",S.pred);S.kdraft=null;
+  try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}
+  toast("🔮 Kehanet kilitlendi: "+d.h+"-"+d.a);drawDet();
+}
+function kOpen(){
+  let el=$("kd");if(!el){el=document.createElement("div");el.id="kd";document.body.appendChild(el)}
+  const k=kst(),nx=k.next,pc=nx?Math.min(100,Math.round((k.pts-k.rank[0])/(nx[0]-k.rank[0])*100)):100;
+  const rows=Object.entries(S.pred).sort((a,b)=>b[1].ko-a[1].ko).map(([id,p])=>`<div class="kr"><span><b>${esc(p.th)} - ${esc(p.ta)}</b></span><b class="p num">${p.res==null?"⏳":(p.res>0?"+"+p.res:"0")}</b><small>Tahminin ${p.h}-${p.a} · ${new Date(p.ko).toLocaleDateString("tr-TR",{day:"numeric",month:"short"})}</small></div>`).join("")||'<div class="empty">Henüz tahmin yok. Başlamamış bir maçı aç, skoru seç, kilitle.</div>';
+  el.innerHTML=`<div class="top"><button onclick="$('kd').classList.remove('show')">←</button><h2 style="margin:0">Kehanet Defteri</h2></div>
+  <div class="kbig"><div class="ic">${k.rank[2]}</div><h2>${k.rank[1]}</h2><div style="font-size:12px;color:var(--mute)">${nx?"Sonraki rütbe: "+nx[1]+" ("+nx[0]+" puan)":"En üst rütbedesin"}</div><div class="kbar"><i style="width:${pc}%"></i></div>
+  <div class="g"><div><b class="num">${k.pts}</b><span>puan</span></div><div><b class="num">${k.streak}🔥</b><span>seri</span></div><div><b class="num">${k.best}</b><span>en iyi seri</span></div><div><b class="num">${k.n?Math.round(k.hit/k.n*100):0}%</b><span>isabet</span></div></div><div style="margin-top:10px;font-size:12px;color:var(--mute)">🗓 Giriş serisi: ${S.daily.s} gün · her gün +1, 7. gün +5 puan</div></div>
+  <button class="ksh" onclick="kShare()">Rütbemi paylaş</button>${rows}`;
+  el.classList.add("show");
+}
+async function kShare(){
+  const k=kst(),t="Tribün'de "+k.rank[2]+" "+k.rank[1]+" oldum! "+k.pts+" puan, %"+(k.n?Math.round(k.hit/k.n*100):0)+" isabet, "+k.best+" maçlık en iyi seri. Sen kaç bilirsin?";
+  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){return}
+  try{await navigator.clipboard.writeText(t);toast("Metin kopyalandı, istediğin yere yapıştır")}catch(e){toast(t)}
+}
+function fav(id,ev){
+  ev.stopPropagation();
+  const i=S.favs.indexOf(id);
+  if(i>=0)S.favs.splice(i,1);else S.favs.push(id);
+  sv("favs",S.favs);
+  const x=S.list.find(m=>m.fixture.id===id);
+  if(x)remind(x,i<0);
+  draw();
+}
+function render(){
+  clearInterval(S.timer);
+  $("demo").style.display=S.key?"none":"block";
+  if(S.tab===0)return load();
+  if(S.tab===1)return renderTable();
+  renderSettings();
+}
+async function load(){
+  if(!S.list.length)$("main").innerHTML='<div class="empty">Maçlar yükleniyor…</div>';
+  const path="/fixtures?date="+ymd(S.off)+"&timezone=Europe/Istanbul";
+  const r=S.key?await cached(path,60000):{data:demoFix(S.off)};
+  if(S.tab!==0)return;
+  S.err=r.error||"";
+  const nl=r.data||[];
+  S.flash=[];S.goalQ=[];
+  nl.forEach(x=>{const k=x.goals.home+"-"+x.goals.away,p=S.prev[x.fixture.id];if(p!==undefined&&p!==k&&isL(x)){S.flash.push(x.fixture.id);const q=p.split("-").map(v=>+v||0);S.goalQ.push([x,(x.goals.home||0)>q[0]])}S.prev[x.fixture.id]=k});
+  S.list=nl;kGrade();autoRemind();
+  if(S.goalQ.length&&S.tab===0)showGoal(S.goalQ[0][0],S.goalQ[0][1]);
+  if(S.det){const nx=nl.find(m=>m.fixture.id===S.det.x.fixture.id);if(nx){S.det.x=nx;if(S.flash.includes(nx.fixture.id)){if(TM.on)tmRoar();delete S.cache["/fixtures/events?fixture="+nx.fixture.id];delete S.cache["/fixtures/statistics?fixture="+nx.fixture.id];loadDet()}}}
+  draw();
+  clearInterval(S.timer);
+  if(S.key&&S.off===0&&nl.some(isL))S.timer=setInterval(()=>{if(S.tab===0)load()},90000);
+}
+function draw(){
+  if(S.tab!==0)return;
+  const all=S.list,q=S.q.trim().toLocaleLowerCase("tr");
+  const nL=all.filter(isL).length,nF=all.filter(x=>FIN.includes(x.fixture.status.short)).length,nN=all.length-nL-nF;
+  const tk=$("tick"),lv=all.filter(isL);
+  if(lv.length){
+    const it=lv.map(x=>`<span>${esc(x.teams.home.name)} <b class="num">${x.goals.home}-${x.goals.away}</b> ${esc(x.teams.away.name)} <b class="num">${stat(x).t}</b></span>`).join("");
+    if(tk.dataset.k!==it){tk.innerHTML="<div>"+it+it+"</div>";tk.dataset.k=it}
+    tk.style.display="block";
+  }else tk.style.display="none";
+  let out=rwBar()+topRow(all)+`<div class="hero"><div class="l"><b class="num">${nL}</b><span>Canlı maç</span></div><div><b class="num">${nF}</b><span>Biten</span></div><div class="a"><b class="num">${nN}</b><span>Başlamayan</span></div></div>`;
+  out+=liveStrip(lv,q)+'<div class="chips">'+[["all","Tümü"],["live","Canlı"],["fin","Biten"],["fav","Favoriler ★"]].map(f=>`<button class="chip ${S.filter===f[0]?"on":""}" onclick="setF('${f[0]}')">${f[1]}</button>`).join("")+"</div>";
+  if(S.err)out+=`<div class="err">${esc(S.err)}<br>Ayarlar'dan anahtarını kontrol et veya anahtarı silip demo veriye dön.</div>`;
+  let list=all;
+  if(S.filter==="live")list=list.filter(isL);
+  if(S.filter==="fin")list=list.filter(x=>FIN.includes(x.fixture.status.short));
+  if(S.filter==="fav")list=list.filter(x=>S.favs.includes(x.fixture.id));
+  if(q)list=list.filter(x=>(x.teams.home.name+" "+x.teams.away.name).toLocaleLowerCase("tr").includes(q));
+  const cnt={};list.forEach(x=>{const k=x.league.id;cnt[k]=cnt[k]||{l:x.league,n:0};cnt[k].n++});
+  const gs=Object.values(cnt).sort((a,b)=>(b.l.country==="Turkey")-(a.l.country==="Turkey")||a.l.name.localeCompare(b.l.name));
+  if(gs.length>1)out+='<div class="chips"><button class="chip '+(S.lf?"":"on")+'" onclick="setL(0)">Tüm ligler<i>'+list.length+'</i></button>'+gs.map(g=>`<button class="chip ${S.lf===g.l.id?"on":""}" onclick="setL(${g.l.id})">${esc(g.l.name)}<i>${g.n}</i></button>`).join("")+"</div>";
+  if(S.lf)list=list.filter(x=>x.league.id===S.lf);
+  if(!list.length){
+    out+=`<div class="empty">${S.filter==="live"?"Şu an oynanan maç yok.":S.filter==="fav"?"Henüz favori maçın yok. Bir maçın yıldızına dokun.":q?"Aramana uyan maç yok.":"Bu tarihte maç bulunamadı."}</div>`;
+    $("main").innerHTML=out;return;
+  }
+  const g={};
+  list.forEach(x=>{const k=x.league.id;(g[k]=g[k]||{l:x.league,m:[]}).m.push(x)});
+  Object.values(g).sort((a,b)=>(b.l.country==="Turkey")-(a.l.country==="Turkey")||a.l.name.localeCompare(b.l.name)).forEach(G=>{
+    const cl=S.closed.includes(G.l.id),lc=G.m.filter(isL).length;
+    out+=`<div class="lg"><div class="lh" onclick="togL(${G.l.id})">${crest(G.l.name,G.l.logo)}${esc(G.l.name)}${lc?` <em>● ${lc} canlı</em>`:""}<i>${esc(G.l.country||"")} ${cl?"▸":"▾"}</i></div>`;
+    if(!cl)G.m.sort((a,b)=>new Date(a.fixture.date)-new Date(b.fixture.date)).forEach(x=>{
+      const s=stat(x),gh=x.goals.home,ga=x.goals.away,has=gh!=null,fv=S.favs.includes(x.fixture.id);
+      out+=`<div class="m ${isL(x)?"lv":""} ${S.flash.includes(x.fixture.id)?"goal":""}" onclick="openM(${x.fixture.id})">
+        <div class="st num ${s.c}">${esc(s.t)}${S.pred[x.fixture.id]?`<div class="pb">🔮 ${S.pred[x.fixture.id].h}-${S.pred[x.fixture.id].a}</div>`:""}</div>
+        <div><div class="t">${crest(x.teams.home.name,x.teams.home.logo)}<span>${esc(x.teams.home.name)}</span></div><div class="t">${crest(x.teams.away.name,x.teams.away.logo)}<span>${esc(x.teams.away.name)}</span></div></div>
+        <div><div class="sc num ${has&&gh>ga?"hi":""}">${has?gh:"-"}</div><div class="sc num ${has&&ga>gh?"hi":""}">${has?ga:"-"}</div></div>
+        <button class="star ${fv?"on":""}" onclick="fav(${x.fixture.id},event)">${fv?"★":"☆"}</button></div>`;
+    });
+    out+="</div>";
+  });
+  const sy=$("main").scrollTop;
+  $("main").innerHTML=out;$("main").scrollTop=sy;
+}
+/* ---------- MAÇ DETAY SAYFASI ---------- */
+const NM={"Ball Possession":"Topla oynama","Total Shots":"Toplam şut","Shots on Goal":"İsabetli şut","Corner Kicks":"Korner","Fouls":"Faul","Yellow Cards":"Sarı kart","Offsides":"Ofsayt"};
+function demoEv(x){
+  const h=x.goals.home,a=x.goals.away;if(h==null)return[];
+  const el=x.fixture.status.elapsed||90,P=["M. Icardi","V. Osimhen","E. Dzeko","A. Güler","K. Aktürkoğlu","B. Yılmaz"],ev=[];
+  for(let i=0;i<h;i++)ev.push([12+i*26,"Goal","Normal Goal",x.teams.home.name,P[i%6]]);
+  for(let i=0;i<a;i++)ev.push([34+i*29,"Goal","Normal Goal",x.teams.away.name,P[(i+3)%6]]);
+  ev.push([60,"subst","Substitution 1",x.teams.home.name,"A. Güler"]);
+  ev.push([41,"Card","Yellow Card",x.teams.away.name,"F. Kadıoğlu"],[52,"Card","Yellow Card",x.teams.home.name,"I. Kahveci"]);
+  return ev.map(e=>({time:{elapsed:Math.max(1,Math.round(e[0]*el/90))},type:e[1],detail:e[2],team:{name:e[3]},player:{name:e[4]},assist:{name:"K. Aktürkoğlu"}})).sort((p,q)=>p.time.elapsed-q.time.elapsed);
+}
+function demoSt(x){
+  const k=x.fixture.id%7,H=[50+k,10+k,4+k%3,5,11,1,2],A=[50-k,9,3,4,12,2,1],T=Object.keys(NM);
+  return [[x.teams.home,H],[x.teams.away,A]].map(([t,v])=>({team:{name:t.name},statistics:T.map((n,i)=>({type:n,value:i?v[i]:v[i]+"%"}))}));
+}
+function series(x,ev,poss){
+  const N=Math.max(1,Math.min(90,x.fixture.status.elapsed||(FIN.includes(x.fixture.status.short)?90:1))),out=[];
+  for(let t=0;t<=N;t++){
+    let v=(poss-50)/120;
+    ev.forEach(e=>{
+      const sd=e.team&&e.team.name===x.teams.home.name?1:-1,m=e.time.elapsed||0;
+      const w=e.type==="Goal"?1:e.type==="Card"?-.35:.15;
+      v+=sd*w*Math.exp(-Math.abs(t-m)/4)*(e.type==="Goal"&&t>m?.4:1);
+    });
+    out.push(Math.max(-1,Math.min(1,v)));
+  }
+  return out;
+}
+function chart(x,ev,sr){
+  const W=300,H=90,M=45,sx=W/90,N=sr.length-1;
+  let up="M0 "+M,dn="M0 "+M;
+  sr.forEach((v,t)=>{up+=` L${(t*sx).toFixed(1)} ${(M-Math.max(v,0)*40).toFixed(1)}`;dn+=` L${(t*sx).toFixed(1)} ${(M-Math.min(v,0)*40).toFixed(1)}`});
+  up+=` L${(N*sx).toFixed(1)} ${M}Z`;dn+=` L${(N*sx).toFixed(1)} ${M}Z`;
+  const g=ev.filter(e=>e.type==="Goal").map(e=>`<text x="${(e.time.elapsed*sx).toFixed(1)}" y="${e.team.name===x.teams.home.name?9:H-1}" font-size="9" text-anchor="middle">⚽</text>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="rgba(255,255,255,.06)"/><path d="${up}" fill="#3ddc84" opacity=".85"/><path d="${dn}" fill="#6f8cff" opacity=".85"/><line x1="0" x2="${W}" y1="${M}" y2="${M}" stroke="rgba(255,255,255,.25)"/><line x1="${(N*sx).toFixed(1)}" x2="${(N*sx).toFixed(1)}" y1="0" y2="${H}" stroke="#ff4d4d" stroke-width="1.5"/>${g}</svg>`;
+}
+function info(x){
+  const s=x.fixture.status.short,t=isL(x)?"Canlı":FIN.includes(s)?"Bitti":"Başlamadı",r=x.league.round?", "+String(x.league.round).replace("Regular Season - ","Hafta "):"";
+  return `<div class="pn" style="font-size:14px;line-height:1.8">⚽ Futbol, ${esc(x.league.country||"")}, ${esc(x.league.name+r)}<br><span style="color:var(--mute)">Maç süresi:</span> <b style="color:${isL(x)?"var(--live)":"var(--chalk)"}">${t}</b>${x.fixture.referee?`<br><span style="color:var(--mute)">Hakem:</span> ${esc(x.fixture.referee)}`:""}</div>`;
+}
+function adMock(){return window.MOCKAD?'<div class="pn adc"><div class="adh"><span>Ad (0:09)</span><span>Daha fazla</span></div><div class="adv"><i>▶</i><small>Sayfa içi video reklam alanı (örnek)</small></div></div>':""}
+function adCard(){
+  if(adFree())return "";
+  if(window.MOCKAD)return adMock();
+  return S.nf?'<capacitor-admob-native feed-id="detail-feed" slot-key="detail-top" class="nat"></capacitor-admob-native>':"";
+}
+async function makeFeed(){
+  S.nf=null;
+  if(adFree()||window.MOCKAD||!window.NativeAdFeed)return;
+  try{
+    const o={feedId:"detail-feed",template:window.NativeAdTemplate.Medium,style:{backgroundColor:"#eef1ff",cornerRadius:14,headlineColor:"#080b22",callToActionBackgroundColor:"#5b3df5"}};
+    if(ADS.test)o.isTesting=true;else o.adId=ADS.native;
+    const f=await window.NativeAdFeed.create(o);
+    if(!S.det){f.destroy().catch(()=>{});return}
+    S.nf=f;drawDet();
+  }catch(e){S.nf=null}
+}
+function pst(x,sr,poss){
+  const n=Math.min(6,sr.length),cur=sr.slice(-n).reduce((a,b)=>a+b,0)/n,a=Math.abs(cur),hm=x.teams.home.name,aw=x.teams.away.name;
+  if(a>.45)return{side:cur>0?1:-1,tx:cur>0?hm:aw,t:"Tehlikeli atak",d:1};
+  if(a>.12)return{side:cur>0?1:-1,tx:cur>0?hm:aw,t:"Atakta",d:0};
+  return{side:0,hs:poss>=50?1:-1,tx:poss>=50?hm:aw,t:"Top güvenli yerde",d:0};
+}
+function pitch(x,sr,poss){
+  const live=isL(x),fin=FIN.includes(x.fixture.status.short);
+  let w="";
+  if(fin){
+    const hp=sr.reduce((u,v)=>u+Math.max(v,0),0)/sr.length,ap=sr.reduce((u,v)=>u+Math.max(-v,0),0)/sr.length;
+    w=`<polygon points="150,35 292,65 292,125 150,155" fill="#ffb81c" opacity="${Math.min(.55,.12+hp*1.5).toFixed(2)}"/><polygon points="150,35 8,65 8,125 150,155" fill="#6f8cff" opacity="${Math.min(.55,.12+ap*1.5).toFixed(2)}"/>`;
+  }
+  let st="";for(let i=0;i<10;i+=2)st+=`<rect x="${8+i*28.4}" y="8" width="28.4" height="174" fill="rgba(255,255,255,.05)"/>`;
+  const dyn=live?`<polygon id="zn" points="150,35 292,65 292,125 150,155" fill="#ffb81c" style="opacity:0;transition:opacity .8s"/><rect id="dng" x="262" y="55" width="6" height="80" rx="2" fill="#ff4d4d" style="opacity:0;transition:opacity .5s"/><polyline id="trl" points="150,95" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"/><g id="ball" style="transition:transform 1.2s ease;transform:translate(150px,95px)"><circle r="5" fill="#fff" stroke="#111" stroke-width="1"/></g><rect x="12" y="12" width="200" height="22" rx="4" fill="rgba(0,0,0,.6)"/><text id="lab" x="20" y="27" font-size="11" font-weight="700" fill="#fff">Canlı saha</text>`
+   :`<text x="150" y="99" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" stroke="#0b2b21" stroke-width="3" paint-order="stroke">${fin?"Maç boyunca baskı":"Maç başlamadı"}</text>`;
+  return `<svg viewBox="0 0 300 190"><rect width="300" height="190" rx="6" fill="#2f7d32"/>${st}<g fill="none" stroke="#fff" stroke-width="1.4" opacity=".85"><rect x="8" y="8" width="284" height="174"/><line x1="150" x2="150" y1="8" y2="182"/><circle cx="150" cy="95" r="24"/><rect x="8" y="55" width="46" height="80"/><rect x="246" y="55" width="46" height="80"/><rect x="8" y="76" width="18" height="38"/><rect x="274" y="76" width="18" height="38"/></g>${w}${dyn}</svg>`;
+}
+function startBall(x,sr,poss){
+  clearInterval(S.bt);
+  if(!S.det||S.det.tab!==0||!isL(x)||!$("ball"))return;
+  let tr=[[150,95]];
+  const f=()=>{
+    const b=$("ball");if(!b){clearInterval(S.bt);return}
+    const p=pst(x,sr,poss),r=Math.random(),by=25+Math.random()*140;
+    const bx=p.side?(p.side>0?(p.d?235:195)+r*50:(p.d?65:105)-r*50):(p.hs>0?50+r*90:160+r*90);
+    tr.push([bx.toFixed(0),by.toFixed(0)]);if(tr.length>5)tr.shift();
+    b.style.transform=`translate(${bx}px,${by}px)`;
+    $("trl").setAttribute("points",tr.map(q=>q.join(",")).join(" "));
+    $("lab").textContent=p.tx+": "+p.t;
+    if(TM.on)tmTune(tmLevel(x,p));
+    const d=$("dng");d.style.opacity=p.d?1:0;d.setAttribute("x",p.side>0?262:30);
+    const z=$("zn");z.setAttribute("points",p.side>0?"150,35 292,65 292,125 150,155":"150,35 8,65 8,125 150,155");z.style.opacity=p.side?(p.d?.5:.28):0;
+  };
+  f();S.bt=setInterval(f,1500);
+}
+function tl(x,ev){
+  if(!ev.length)return '<div class="note" style="text-align:center">Henüz kayıtlı olay yok.</div>';
+  const hn=x.teams.home.name,st=x.fixture.status.short;
+  const sc=m=>{let h=0,a=0;ev.forEach(e=>{if(e.type==="Goal"&&e.time.elapsed<=m){if(e.team.name===hn)h++;else a++}});return h+" - "+a};
+  const dv=t=>`<div class="dv"><span>${t}</span></div>`;
+  let out="",ht=st==="HT";
+  if(FIN.includes(st))out+=dv("MS "+x.goals.home+" - "+x.goals.away);
+  else if(st==="2H")out+=dv("2. Yarı "+sc(90));
+  else if(st==="HT")out+=dv("HT "+sc(45));
+  ev.slice().reverse().forEach(e=>{
+    if(!ht&&e.time.elapsed<=45&&st!=="1H"){out+=dv("HT "+sc(45));ht=true}
+    const sub=e.type==="subst";
+    const ic=e.type==="Goal"?"⚽":e.type==="Card"?(/Red/.test(e.detail)?"🟥":"🟨"):sub?"🔁":"📺";
+    const home=e.team.name===hn,nm=sub?esc((e.assist&&e.assist.name)||"")+" ⇄ "+esc(e.player&&e.player.name):esc(e.player&&e.player.name),t=ic+" "+nm;
+    out+=`<div class="tl"><div>${home?t:""}</div><div class="mn num">${e.time.elapsed}'</div><div class="r">${home?"":t}</div></div>`;
+  });
+  return out;
+}
+function stats(st){
+  if(!st||st.length<2)return '<div class="note" style="text-align:center">İstatistik bulunamadı.</div>';
+  const g=(t,n)=>{const q=t.statistics.find(a=>a.type===n);return q&&q.value!=null?parseFloat(q.value)||0:0};
+  return '<div class="pn">'+Object.keys(NM).map(n=>{
+    const a=g(st[0],n),b=g(st[1],n),T=(a+b)||1,sf=n==="Ball Possession"?"%":"";
+    return `<div class="sb"><div class="v num"><span>${a}${sf}</span><span>${NM[n]}</span><span>${b}${sf}</span></div><div class="bar"><i style="flex:${a/T||.001};background:#3ddc84"></i><i style="flex:${b/T||.001};background:#6f8cff"></i></div></div>`;
+  }).join("")+"</div>";
+}
+function drawDet(){
+  const D=S.det;if(!D)return;
+  const x=D.x,s=stat(x),has=x.goals.home!=null;
+  const pq=D.st&&D.st[0]?D.st[0].statistics.find(a=>a.type==="Ball Possession"):null;
+  const poss=pq?(parseFloat(pq.value)||50):50,ev=D.ev||[],sr=series(x,ev,poss);
+  let b=D.err?`<div class="err">${esc(D.err)}</div>`:"";
+  if(!D.ev)b+='<div class="empty">Yükleniyor…</div>';
+  else if(D.tab===0)b+=`${info(x)}${kehHtml(x)}${cardBtn(x)}${mvpHtml(x,ev)}<div id="tmslot">${tmHtml(x)}</div><div class="pn"><h3>Maç momentumu</h3>${chart(x,ev,sr)}</div>${adCard()}<div class="pn">${pitch(x,sr,poss)}<div class="note" style="margin:6px 0 0;text-align:center">Tahmini saha görünümü: olaylara ve topla oynamaya göre hesaplanır</div></div><div class="pn">${tl(x,ev)}</div>`;
+  else b+=stats(D.st);
+  $("det").innerHTML=`<div class="dh" style="${dhBg(x)}"><div class="row"><button class="back" onclick="closeD()">←</button>
+    <div class="tm">${crest(x.teams.home.name,x.teams.home.logo)}${esc(x.teams.home.name)}</div>
+    <div><div class="scr num ${isL(x)?"lv":""}">${has?x.goals.home+" - "+x.goals.away:"- - -"}</div><div class="st num ${s.c}">${esc(s.t)}</div></div>
+    <div class="tm">${crest(x.teams.away.name,x.teams.away.logo)}${esc(x.teams.away.name)}</div></div>
+    <div class="tabs"><button class="${D.tab===0?"on":""}" onclick="S.det.tab=0;drawDet()">Ayrıntılar</button><button class="${D.tab===1?"on":""}" onclick="S.det.tab=1;drawDet()">İstatistik</button></div></div><div class="db">${b}</div>`;
+  startBall(x,sr,poss);
+}
+async function loadDet(){
+  const D=S.det,id=D.x.fixture.id;
+  const [e,t]=await Promise.all(S.key?[cached("/fixtures/events?fixture="+id,60000),cached("/fixtures/statistics?fixture="+id,60000)]:[{data:demoEv(D.x)},{data:demoSt(D.x)}]);
+  if(S.det!==D)return;
+  D.err=e.error||t.error||"";D.ev=e.data||[];D.st=t.data||[];drawDet();
+}
+function openM(id){const x=S.list.find(m=>m.fixture.id===id);if(x)showVideoAd(()=>openDet(x))}
+function openDet(x){adSection("detay");makeFeed();S.det={x,tab:0,ev:null,st:null,err:""};$("det").classList.add("show");drawDet();loadDet()}
+function closeD(){clearInterval(S.bt);tmStop();S.det=null;if(S.nf){S.nf.destroy().catch(()=>{});S.nf=null}adSection(["mac","puan","ayar"][S.tab]);$("det").classList.remove("show")}
+function closeS(){}
+
+/* ---------- VİDEO REKLAM (geçiş reklamı) ---------- */
+const TEST_INT="ca-app-pub-3940256099942544/8691691433";
+let adLast=0,adReady=false,adCb=null,adN=0;
+function adDone(){const c=adCb;adCb=null;if(c)c()}
+function prepAd(P){try{P.prepareInterstitial({adId:ADS.test?TEST_INT:ADS.inter,isTesting:ADS.test}).catch(()=>{})}catch(e){}}
+function showVideoAd(cb){
+  if(window.MOCKAD)return mockAd(cb);
+  const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;
+  adN++;
+  /* Her 2. maç açılışında ve en az 2 dakika arayla göster */
+  if(!P||!adReady||adN%2||Date.now()-adLast<120000)return cb();
+  adLast=Date.now();adReady=false;adCb=cb;
+  P.showInterstitial().catch(adDone);
+}
+function mockAd(cb){
+  const v=document.createElement("div");v.id="vad";let n=5;
+  v.innerHTML=`<div class="vb"><b>Video reklam (örnek)</b><p>Gerçek uygulamada burada Google video reklamı oynar.</p><div class="vp"><i id="vpi"></i></div><button id="vx" disabled>Reklam 5 sn</button></div>`;
+  document.body.appendChild(v);
+  const t=setInterval(()=>{n--;$("vpi").style.width=(5-n)*20+"%";if(n>0)$("vx").textContent="Reklam "+n+" sn";else{clearInterval(t);$("vx").disabled=false;$("vx").textContent="Reklamı kapat ✕"}},1000);
+  $("vx").onclick=()=>{v.remove();cb()};
+}
+async function renderTable(){
+  const chips='<div class="chips">'+LEAGUES.map(l=>`<button class="chip ${S.lg===l[0]?"on":""}" onclick="S.lg=${l[0]};render()">${l[1]}</button>`).join("")+"</div>";
+  $("main").innerHTML=chips+'<div class="empty">Puan durumu yükleniyor…</div>';
+  const r=S.key?await cached("/standings?league="+S.lg+"&season="+season(),600000):{data:[{league:{standings:[DEMO_STAND]}}]};
+  if(S.tab!==1)return;
+  let out=chips;
+  if(r.error)out+=`<div class="err">${esc(r.error)}</div>`;
+  const rows=r.data&&r.data[0]?r.data[0].league.standings[0]:[];
+  if(!rows||!rows.length){out+='<div class="empty">Bu lig için puan durumu bulunamadı.</div>';$("main").innerHTML=out;return}
+  const n=rows.length;
+  out+=`<div class="lg"><table class="tb"><tr><th></th><th style="text-align:left">Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th>P</th></tr>`+
+  rows.map(t=>`<tr class="${t.rank<=3?"tp":t.rank>n-3?"bt":""}"><td class="rk num">${t.rank}</td><td class="n"><div>${crest(t.team.name,t.team.logo)}<span>${esc(t.team.name)}</span></div></td><td class="num">${t.all.played}</td><td class="num">${t.all.win}</td><td class="num">${t.all.draw}</td><td class="num">${t.all.lose}</td><td class="num">${t.goalsDiff}</td><td class="p num">${t.points}</td></tr>`).join("")+"</table></div>"+
+  '<div class="note">Sarı çizgi üst sıraları, kırmızı çizgi düşme hattını gösterir.</div>';
+  $("main").innerHTML=out;
+}
+function renderSettings(){
+  $("main").innerHTML=rwBar()+myHtml()+`<div class="lg" style="padding:14px"><b>Gol kutlaması</b><div class="note">Canlı maçta gol olunca ekranda çıkan kutlamayı dene.</div><button class="btn" onclick="demoGoal()">⚽ Gol kutlamasını dene</button><button class="btn alt" onclick="gsToggle()">${S.gsound?"🔊 Gol sesi: Açık (kapatmak için dokun)":"🔇 Gol sesi: Kapalı (açmak için dokun)"}</button></div><div class="lg" style="padding:14px"><b>Veri kaynağı</b>
+  <div class="note">Tribün, canlı verileri API-Football servisinden alır. Ücretsiz hesap günde 100 istek verir. Anahtar girmezsen uygulama demo veriyle çalışır.</div>
+  <label for="k">API-Football anahtarı</label><input id="k" type="password" value="${esc(S.key)}" placeholder="Anahtarını buraya yapıştır" autocomplete="off">
+  <button class="btn" onclick="saveKey()">Kaydet</button>
+  <button class="btn alt" onclick="clearKey()">Anahtarı sil ve demo veriye dön</button></div>
+  <div class="note">Anahtarını api-football.com adresinde Account bölümünde My Access sayfasından bulabilirsin. Ücretsiz planda güncel sezon verisi kısıtlı olabilir; bu durumda maç listesinde bir plan uyarısı görürsün.</div>`;
+}
+function saveKey(){S.key=$("k").value.trim();sv("key",S.key);S.cache={};S.list=[];S.prev={};go(0)}
+function clearKey(){S.key="";sv("key","");S.cache={};S.list=[];S.prev={};go(0)}
+
+/* ---------- REKLAM (AdMob, alt banner) ---------- */
+/* Yayına çıkarken test:false yap ve banner alanına kendi birim kimliğini yaz */
+const ADS={test:true,banner:"ca-app-pub-8100794546564603/3208066811",inter:"ca-app-pub-8100794546564603/3896819186",native:"ca-app-pub-8100794546564603/1020887170",rewarded:"ca-app-pub-8100794546564603/4291133487",banners:{mac:"ca-app-pub-8100794546564603/3208066811",puan:"ca-app-pub-8100794546564603/4716589608",ayar:"ca-app-pub-8100794546564603/6520625865",detay:"ca-app-pub-8100794546564603/3894462524"}};
+const TEST_BANNER="ca-app-pub-3940256099942544/6300978111";
+let curSec="mac",shownSec="",lastSwap=0;
+const SECL={mac:"Maçlar bölümü",puan:"Puan durumu bölümü",ayar:"Ayarlar bölümü",detay:"Maç detay bölümü"};
+const MOCKB={mac:["Test reklamı: Forma ve krampon mağazası","#ffffff","#222222"],puan:["Test reklamı: Maç bileti satış sitesi","#ffe9a8","#3a2a00"],ayar:["Test reklamı: Hızlı VPN uygulaması","#d6ecff","#07304f"],detay:["Test reklamı: Canlı spor yayın paketi","#ffd9d9","#4a0b0b"]};
+async function adSection(sec){
+  curSec=sec;
+  if(adFree())return;
+  if(window.MOCKAD){
+    const m=MOCKB[sec],f=$("fakead");
+    if(f){f.style.background=m[1];f.style.color=m[2];f.querySelector("span").textContent=m[0];f.querySelector("small").textContent=SECL[sec]}
+    return;
+  }
+  const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;
+  if(!P||!adsOn||sec===shownSec)return;
+  const wait=15000-(Date.now()-lastSwap);
+  if(wait>0){setTimeout(()=>{if(curSec===sec)adSection(sec)},wait+100);return}
+  lastSwap=Date.now();shownSec=sec;
+  try{
+    try{await P.removeBanner()}catch(e){}
+    document.documentElement.style.setProperty("--ad","0px");
+    await P.showBanner({adId:ADS.test?TEST_BANNER:(ADS.banners[sec]||ADS.banner),adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:0,isTesting:ADS.test});
+  }catch(e){}
+}
+let adsOn=false;
+async function initAds(){
+  if(adsOn)return;
+  const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;
+  if(!P)return;
+  adsOn=true;
+  const setAd=h=>document.documentElement.style.setProperty("--ad",(h||0)+"px");
+  try{
+    await P.initialize({initializeForTesting:ADS.test});
+    P.addListener("interstitialAdLoaded",()=>{adReady=true});
+    P.addListener("interstitialAdDismissed",()=>{prepAd(P);adDone()});
+    P.addListener("interstitialAdFailedToShow",adDone);
+    prepAd(P);
+    P.addListener("bannerAdSizeChanged",z=>setAd(z&&z.height));
+    P.addListener("bannerAdFailedToLoad",()=>setAd(0));
+    rwListen(P);
+    if(adFree()){setAd(0);return}
+    shownSec=curSec;lastSwap=Date.now();
+    await P.showBanner({adId:ADS.test?TEST_BANNER:(ADS.banners[curSec]||ADS.banner),adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:0,isTesting:ADS.test});
+  }catch(e){setAd(0)}
+}
+/* ---------- RENKLER, CANLI ŞERİT, GOL KUTLAMASI ---------- */
+const TCOL={galatasaray:["#ffb300","#d1122c"],fenerbah:["#ffd400","#10286b"],"beşiktaş":["#e8e8e8","#2b2b2b"],trabzon:["#8a1538","#2a86d6"],"başakşehir":["#ff6b1a","#14307a"],"real madrid":["#e9e9f2","#7b61ff"],barcelona:["#c8003c","#0b4c9c"],arsenal:["#ef0107","#f2f2f2"],liverpool:["#c8102e","#00b2a9"],"man city":["#6cabdd","#1c2c5b"],"man united":["#da291c","#fbe122"],chelsea:["#0a4bb0","#e8e8e8"],bayern:["#dc052d","#0066b2"],juventus:["#e8e8e8","#2b2b2b"],inter:["#0a6cc0","#10151f"],milan:["#fb090b","#1a1a1a"],psg:["#0a4f9c","#da291c"]};
+function hsl2hex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))),x=v=>Math.round(255*v).toString(16).padStart(2,"0");return "#"+x(f(0))+x(f(8))+x(f(4))}
+function tc(name){
+  const n=(name||"").toLocaleLowerCase("tr");
+  for(const k in TCOL)if(n.includes(k))return TCOL[k];
+  let h=0;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;
+  return[hsl2hex(h,75,52),hsl2hex((h+40)%360,70,32)];
+}
+function dhBg(x){
+  const a=tc(x.teams.home.name)[0],b=tc(x.teams.away.name)[0];
+  return `background:linear-gradient(100deg,${a}77 0%,transparent 42%,transparent 58%,${b}77 100%),linear-gradient(180deg,#141a44,#080b22)`;
+}
+function liveStrip(lv,q){
+  if(!lv.length||q||S.filter==="fav"||S.filter==="fin")return "";
+  return `<div class="lvh"><i class="ld"></i>Şu an oynanıyor<b class="num">${lv.length}</b></div><div class="lvr">`+lv.slice(0,12).map(x=>{
+    const e=x.fixture.status.elapsed||0,s=stat(x),h=x.goals.home==null?0:x.goals.home,a=x.goals.away==null?0:x.goals.away;
+    return `<div class="lc" onclick="openM(${x.fixture.id})"><div class="lcl"><span>${esc(x.league.name)}</span><b class="num">${esc(s.t)}</b></div>
+    <div class="lcr"><div class="lct">${crest(x.teams.home.name,x.teams.home.logo)}<span>${esc(x.teams.home.name)}</span></div><div class="lcs num">${h} - ${a}</div><div class="lct">${crest(x.teams.away.name,x.teams.away.logo)}<span>${esc(x.teams.away.name)}</span></div></div>
+    <div class="lcp"><i style="width:${Math.min(100,Math.round(e/90*100))}%"></i></div></div>`;
+  }).join("")+"</div>";
+}
+/* ---------- GOL SESİ: düdük + tribün uğultusu (uygulama içinde üretilir) ---------- */
+S.gsound=ls("gsound",true);let GS=null;
+function goalSound(){
+  if(!S.gsound)return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    if(!GS)GS=new AC();
+    const c=GS;if(c.state==="suspended")c.resume();
+    const t=c.currentTime,out=c.createGain();out.gain.value=.9;out.connect(c.destination);
+    if(!(TM&&TM.on)){
+      const n=c.sampleRate*4,buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);
+      let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=l*.96+w*.04;d[i]=l*6}
+      const s=c.createBufferSource();s.buffer=buf;
+      const bp=c.createBiquadFilter();bp.type="bandpass";bp.frequency.value=700;bp.Q.value=.6;
+      const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.5);g.gain.setTargetAtTime(0,t+1.6,.8);
+      bp.frequency.linearRampToValueAtTime(1500,t+1.2);
+      s.connect(bp);bp.connect(g);g.connect(out);s.start(t);s.stop(t+4);
+    }
+    [0,.38].forEach((o,k)=>{
+      const os=c.createOscillator();os.type="sine";os.frequency.value=2900;
+      const lf=c.createOscillator();lf.frequency.value=28;const lg=c.createGain();lg.gain.value=90;lf.connect(lg);lg.connect(os.frequency);
+      const g=c.createGain(),st=t+.05+o,du=k?.7:.28;
+      g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.35,st+.02);g.gain.setValueAtTime(.35,st+du-.04);g.gain.linearRampToValueAtTime(0,st+du);
+      os.connect(g);g.connect(out);lf.start(st);os.start(st);os.stop(st+du);lf.stop(st+du);
+    });
+  }catch(e){}
+}
+function gsToggle(){S.gsound=!S.gsound;sv("gsound",S.gsound);if(S.gsound)goalSound();renderSettings()}
+function showGoal(x,home){
+  const old=$("goal");if(old)old.remove();
+  const t=home?x.teams.home:x.teams.away,d=document.createElement("div");
+  d.id="goal";d.style.setProperty("--gc",tc(t.name)[0]);
+  let cf="";const cols=["#ffd24a","#ff2e63","#35e1ff","#ffffff","#7c5cff"];
+  for(let i=0;i<34;i++)cf+=`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${cols[i%5]};animation-delay:${(Math.random()*.7).toFixed(2)}s;animation-duration:${(1.9+Math.random()*1.6).toFixed(2)}s;--r:${Math.round(Math.random()*720)}deg"></i>`;
+  d.innerHTML=`<div class="gb">${cf}</div><div class="gx"><div class="gg">GOOOL!</div><div class="gt">${crest(t.name,t.logo)}<span>${esc(t.name)}</span></div><div class="gs num">${x.goals.home} - ${x.goals.away}</div><div class="gm">${esc(x.teams.home.name)} - ${esc(x.teams.away.name)}</div></div>`;
+  d.onclick=()=>d.remove();
+  document.body.appendChild(d);
+  try{if(navigator.vibrate)navigator.vibrate([180,80,180])}catch(e){}
+  goalSound();
+  setTimeout(()=>{if(d.parentNode)d.remove()},4300);
+}
+function demoGoal(){showGoal({teams:{home:{name:"Galatasaray",logo:""},away:{name:"Fenerbahçe",logo:""}},goals:{home:2,away:1}},true)}
+
+/* ---------- TRİBÜN MODU: maçın temposuna göre değişen stadyum sesi ---------- */
+const TM={ctx:null,master:null,bp:null,on:false,lvl:.3,t:null};
+function tmNoise(c){
+  const n=c.sampleRate*3,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for(let i=0;i<n;i++){
+    const w=Math.random()*2-1;
+    b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;
+    d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926;
+  }
+  for(let i=0;i<1500;i++){const k=i/1500;d[i]*=k;d[n-1-i]*=k}
+  return b;
+}
+function tmBuild(c){
+  TM.ctx=c;
+  const nb=tmNoise(c),master=c.createGain();master.gain.value=0;master.connect(c.destination);
+  const a=c.createBufferSource();a.buffer=nb;a.loop=true;
+  const bp=c.createBiquadFilter();bp.type="bandpass";bp.frequency.value=600;bp.Q.value=.5;
+  const g1=c.createGain();g1.gain.value=.9;a.connect(bp);bp.connect(g1);g1.connect(master);
+  const b=c.createBufferSource();b.buffer=nb;b.loop=true;b.playbackRate.value=.93;
+  const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=260;
+  const g2=c.createGain();g2.gain.value=1.1;b.connect(lp);lp.connect(g2);g2.connect(master);
+  const lfo=c.createOscillator();lfo.frequency.value=.17;
+  const lg=c.createGain();lg.gain.value=.25;lfo.connect(lg);lg.connect(g1.gain);
+  a.start();b.start(1.1);lfo.start();
+  TM.master=master;TM.bp=bp;
+}
+function tmLevel(x,p){
+  let l=p.d?.8:p.side?.5:.22;
+  const e=x.fixture.status.elapsed||0,df=Math.abs((x.goals.home||0)-(x.goals.away||0));
+  if(e>=75)l+=.12;
+  if(df<=1)l+=.06;
+  return Math.min(1,l);
+}
+function tmTune(l){
+  TM.lvl=l;
+  if(!TM.on||!TM.ctx)return;
+  const t=TM.ctx.currentTime;
+  TM.master.gain.setTargetAtTime(.05+.5*l,t,1.2);
+  TM.bp.frequency.setTargetAtTime(450+700*l,t,1.2);
+  const m=$("tmfill");if(m)m.style.width=Math.round(l*100)+"%";
+}
+function tmRoar(){
+  if(!TM.on||!TM.ctx)return;
+  const t=TM.ctx.currentTime;
+  TM.master.gain.setTargetAtTime(.95,t,.15);
+  TM.bp.frequency.setTargetAtTime(1500,t,.2);
+  const m=$("tmfill");if(m)m.style.width="100%";
+  clearTimeout(TM.t);TM.t=setTimeout(()=>tmTune(TM.lvl),4500);
+}
+function tmHtml(x){
+  const on=TM.on;
+  return `<div class="pn"><div style="display:flex;align-items:center;gap:10px"><div>🔊 <b>Tribün Modu</b><br><small style="color:var(--mute)">${isL(x)?"Stadyum sesi maçın temposuna göre yükselir, gol olunca patlar":"Stadyum atmosferini dinle"}</small></div><button class="rwb" onclick="tmToggle()">${on?"Kapat":"Aç"}</button></div>${on?`<div class="tmm"><i id="tmfill" style="width:${Math.round(TM.lvl*100)}%"></i></div><button class="btn alt" style="margin-top:8px;padding:9px" onclick="tmRoar()">⚽ Gol sesini dene</button>`:""}</div>`;
+}
+function tmRefresh(){const e=$("tmslot");if(e&&S.det)e.innerHTML=tmHtml(S.det.x)}
+function tmToggle(){
+  if(TM.on){tmStop();return}
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!C)return;
+    if(!TM.ctx)tmBuild(new C());
+    TM.ctx.resume();TM.on=true;tmTune(TM.lvl);
+  }catch(e){TM.on=false}
+  tmRefresh();
+}
+function tmStop(){
+  const was=TM.on;TM.on=false;
+  if(TM.ctx&&TM.master){
+    TM.master.gain.setTargetAtTime(0,TM.ctx.currentTime,.2);
+    setTimeout(()=>{if(!TM.on&&TM.ctx)TM.ctx.suspend()},800);
+  }
+  if(was)tmRefresh();
+}
+document.addEventListener("visibilitychange",()=>{if(TM.ctx&&TM.on){document.hidden?TM.ctx.suspend():TM.ctx.resume()}});
+
+/* ---------- ÖDÜLLÜ REKLAM: reklam izle, 2 saat reklamsız ---------- */
+const REWARD_MS=2*60*60*1000,REWARD_MAX=6*60*60*1000;
+const TEST_REWARD="ca-app-pub-3940256099942544/5224354917";
+let adFreeUntil=ls("adfree",0),rwBusy=false,rwGot=false,rwT=null,wasFree=false;
+const adFree=()=>Date.now()<adFreeUntil;
+wasFree=adFree();
+function leftTxt(){const m=Math.max(0,Math.ceil((adFreeUntil-Date.now())/60000));return Math.floor(m/60)+" sa "+String(m%60).padStart(2,"0")+" dk"}
+function rwHtml(){
+  const left=adFreeUntil-Date.now(),can=left+REWARD_MS<=REWARD_MAX+1000;
+  const msg=S.rwMsg?`<div style="color:var(--live);font-size:12px;margin-top:4px">${esc(S.rwMsg)}</div>`:"";
+  const btn=t=>`<button class="rwb" onclick="watchReward()" ${rwBusy?"disabled":""}>${rwBusy?"Yükleniyor…":t}</button>`;
+  if(adFree())return `<div class="rw"><div>🛡️ <b>Reklamsız mod açık</b><br><small>Kalan süre: ${leftTxt()}</small>${msg}</div>${can?btn("＋2 saat ekle"):""}</div>`;
+  return `<div class="rw"><div>🎁 <b>Reklamları 2 saat kapat</b><br><small>Bir video izle, maç boyu rahat et</small>${msg}</div>${btn("▶ İzle")}</div>`;
+}
+function rwBar(){return `<div id="rwslot">${rwHtml()}</div>`}
+function refreshBars(){document.querySelectorAll("#rwslot").forEach(e=>{e.innerHTML=rwHtml()})}
+function rwEnd(){rwBusy=false;clearTimeout(rwT);refreshBars()}
+function rwFail(m){
+  rwEnd();S.rwMsg=(typeof m==="string"&&m)||"Reklam şu an yüklenemedi, biraz sonra tekrar dene.";refreshBars();
+  setTimeout(()=>{S.rwMsg="";refreshBars()},6000);
+}
+function grant(){
+  const now=Date.now();
+  adFreeUntil=Math.min(Math.max(now,adFreeUntil)+REWARD_MS,now+REWARD_MAX);
+  sv("adfree",adFreeUntil);applyAdFree();
+}
+function applyAdFree(){
+  const root=document.documentElement,f=$("fakead"),free=adFree();
+  wasFree=free;
+  if(window.MOCKAD){
+    if(f)f.style.display=free?"none":"flex";
+    root.style.setProperty("--ad",free?"0px":"56px");
+  }else{
+    const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;
+    if(P&&adsOn){
+      if(free){P.removeBanner().catch(()=>{});root.style.setProperty("--ad","0px");shownSec=""}
+      else{shownSec="";lastSwap=0;adSection(curSec)}
+    }
+  }
+  if(free&&S.nf){S.nf.destroy().catch(()=>{});S.nf=null;if(S.det)drawDet()}
+  refreshBars();
+}
+async function watchReward(){
+  if(rwBusy)return;
+  rwBusy=true;rwGot=false;S.rwMsg="";refreshBars();
+  if(window.MOCKAD){mockAd(()=>{rwEnd();grant()});return}
+  const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;
+  if(!P||!adsOn)return rwFail("Reklamlar sadece uygulamada çalışır.");
+  clearTimeout(rwT);rwT=setTimeout(()=>{if(rwBusy)rwFail()},20000);
+  try{await P.prepareRewardVideoAd({adId:ADS.test?TEST_REWARD:ADS.rewarded,isTesting:ADS.test})}catch(e){rwFail()}
+}
+function rwListen(P){
+  P.addListener("onRewardedVideoAdLoaded",()=>{if(rwBusy)P.showRewardVideoAd().catch(()=>rwFail())});
+  P.addListener("onRewardedVideoAdReward",()=>{rwGot=true});
+  P.addListener("onRewardedVideoAdDismissed",()=>{const g=rwGot;rwGot=false;rwEnd();if(g)grant()});
+  P.addListener("onRewardedVideoAdFailedToLoad",()=>rwFail());
+  P.addListener("onRewardedVideoAdFailedToShow",()=>rwFail());
+}
+setInterval(()=>{const f=adFree();if(wasFree&&!f)applyAdFree();else refreshBars()},30000);
+
+document.addEventListener("deviceready",initAds);
+window.addEventListener("load",()=>setTimeout(initAds,600));
+
+applyAdFree();
+buildDates();go(0);
+setTimeout(()=>{const sp=$("splash");if(sp){sp.classList.add("out");setTimeout(()=>sp.remove(),600)}},1800);
+dailyCheck();
+</script>
+</body>
+</html>
