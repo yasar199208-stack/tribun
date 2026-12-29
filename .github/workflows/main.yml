@@ -48,13 +48,15 @@ jobs:
           for f in $(find $RES -name 'ic_launcher*.png'); do
             s=$(identify -format %w "$f")
             case "$f" in
-              *foreground*) src=icon-fg.png ;;
-              *round*) src=icon-round.png ;;
-              *) src=icon.png ;;
+              *foreground*)
+                convert icon-fg.png -resize ${s}x${s} "$f"
+                convert icon-bg.png -resize ${s}x${s} "$(dirname "$f")/ic_launcher_background.png"
+                ;;
+              *round*) convert icon-round.png -resize ${s}x${s} "$f" ;;
+              *) convert icon.png -resize ${s}x${s} "$f" ;;
             esac
-            convert "$src" -resize ${s}x${s} "$f"
           done
-          find $RES -name 'ic_launcher_background.xml' -exec sed -i 's/#FFFFFF/#6A3DFF/I' {} +
+          find $RES -name 'ic_launcher*.xml' -path '*anydpi*' -exec sed -i 's#<background android:drawable="[^"]*"#<background android:drawable="@mipmap/ic_launcher_background"#' {} +
 
       - name: Sync
         run: npx cap sync android
