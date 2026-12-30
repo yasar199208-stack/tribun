@@ -1,0 +1,79 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  ADMOB_APP_ID: ca-app-pub-8100794546564603~3922382686
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install packages
+        run: npm install
+
+      - name: Prepare web files
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          npx esbuild src/native.js --bundle --format=iife --outfile=www/native.js
+
+      - name: Add Android project
+        run: npx cap add android
+
+      - name: AdMob app id and notification permission
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i "s#</application>#<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP_ID\"/></application>#" $M
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><application#' $M
+
+      - name: App icon
+        run: |
+          which convert || sudo apt-get install -y imagemagick
+          echo "Depodaki resimler:"; ls -1 *.png || true
+          RES=android/app/src/main/res
+          for f in $(find $RES -name 'ic_launcher*.png'); do
+            s=$(identify -format %w "$f")
+            case "$f" in
+              *foreground*)
+                FG=icon-fg.png; [ -f icon-on.png ] && FG=icon-on.png
+                if [ -f "$FG" ]; then convert "$FG" -resize ${s}x${s} "$f"; fi
+                if [ -f icon-bg.png ]; then
+                  convert icon-bg.png -resize ${s}x${s} "$(dirname "$f")/ic_launcher_background.png"
+                else
+                  convert -size ${s}x${s} xc:'#6A3DFF' "$(dirname "$f")/ic_launcher_background.png"
+                fi
+                ;;
+              *round*) if [ -f icon-round.png ]; then convert icon-round.png -resize ${s}x${s} "$f"; fi ;;
+              *) if [ -f icon.png ]; then convert icon.png -resize ${s}x${s} "$f"; fi ;;
+            esac
+          done
+          find $RES -name 'ic_launcher*.xml' -path '*anydpi*' -exec sed -i 's#<background android:drawable="[^"]*"#<background android:drawable="@mipmap/ic_launcher_background"#' {} +
+
+      - name: Sync
+        run: npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tribun-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
