@@ -7,6 +7,7 @@ on:
 
 env:
   ADMOB_APP_ID: ca-app-pub-8100794546564603~3922382686
+  PLAY_PACKAGE: com.tribunlive.skor
   KS_PASS: h6i69cwMZTWxhf3f
 
 jobs:
@@ -90,6 +91,9 @@ jobs:
           # Gercek reklamlar: sadece surum paketinde test modunu kapat
           sed -i 's/test:true/test:false/' android/app/src/main/assets/public/index.html
           grep -c 'test:false' android/app/src/main/assets/public/index.html
+          # Play Store paket adi (telefondaki deneme APK'si eski adda kalir)
+          sed -i -E "s/applicationId[ =]+\"[^\"]*\"/applicationId \"$PLAY_PACKAGE\"/" android/app/build.gradle
+          grep -n "applicationId" android/app/build.gradle
           # surum numarasi her derlemede artar
           sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/" android/app/build.gradle
           cat > sign.gradle <<EOF
