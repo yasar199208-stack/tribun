@@ -7,6 +7,7 @@ on:
 
 env:
   ADMOB_APP_ID: ca-app-pub-8100794546564603~3922382686
+  KS_PASS: h6i69cwMZTWxhf3f
 
 jobs:
   build:
@@ -80,3 +81,43 @@ jobs:
         with:
           name: tribun-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Build signed release (Play Store)
+        continue-on-error: true
+        run: |
+          test -f tribun-upload.jks || { echo "tribun-upload.jks yok"; exit 1; }
+          cp tribun-upload.jks $GITHUB_WORKSPACE/android/tribun-upload.jks
+          # Gercek reklamlar: sadece surum paketinde test modunu kapat
+          sed -i 's/test:true/test:false/' android/app/src/main/assets/public/index.html
+          grep -c 'test:false' android/app/src/main/assets/public/index.html
+          # surum numarasi her derlemede artar
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          cat > sign.gradle <<EOF
+          allprojects {
+            afterEvaluate {
+              if (it.plugins.hasPlugin('com.android.application')) {
+                android {
+                  signingConfigs {
+                    rel {
+                      storeFile file('$GITHUB_WORKSPACE/android/tribun-upload.jks')
+                      storePassword System.getenv('KS_PASS')
+                      keyAlias 'tribun'
+                      keyPassword System.getenv('KS_PASS')
+                    }
+                  }
+                  buildTypes {
+                    release { signingConfig signingConfigs.rel }
+                  }
+                }
+              }
+            }
+          }
+          EOF
+          cd android
+          ./gradlew bundleRelease -I ../sign.gradle
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tribun-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: warn
