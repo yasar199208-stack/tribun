@@ -50,7 +50,8 @@ jobs:
             s=$(identify -format %w "$f")
             case "$f" in
               *foreground*)
-                if [ -f icon-fg.png ]; then convert icon-fg.png -resize ${s}x${s} "$f"; fi
+                FG=icon-fg.png; [ -f icon-on.png ] && FG=icon-on.png
+                if [ -f "$FG" ]; then convert "$FG" -resize ${s}x${s} "$f"; fi
                 if [ -f icon-bg.png ]; then
                   convert icon-bg.png -resize ${s}x${s} "$(dirname "$f")/ic_launcher_background.png"
                 else
